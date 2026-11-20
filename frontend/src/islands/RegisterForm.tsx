@@ -4,6 +4,7 @@ import { AuthShell } from "../components/layout/AuthShell";
 import { Button } from "../components/ui/Button";
 import { CsrfInput } from "../components/ui/CsrfInput";
 import { FormErrors, PasswordField, TextField } from "../components/ui/Field";
+import { GoogleButton, OrDivider } from "../components/ui/GoogleButton";
 import { PasswordChecklist } from "../components/ui/PasswordChecklist";
 import form from "../components/ui/Form.module.css";
 
@@ -12,13 +13,15 @@ export interface RegisterFormProps {
   csrf: string;
   loginUrl: string;
   /** Errors the Django view sent back after the last submit, per field. */
-  serverErrors: { username: string[]; email: string[]; password: string[] };
+  serverErrors: { form: string[]; username: string[]; email: string[]; password: string[] };
+  /** Set only when Google sign-in is configured (settings.GOOGLE_LOGIN_ENABLED). */
+  googleUrl: string | null;
 }
 
 /** Same pattern the server checks in users/views.py `is_valid_email`. */
 const EMAIL_PATTERN = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
-export function RegisterForm({ action, csrf, loginUrl, serverErrors }: RegisterFormProps) {
+export function RegisterForm({ action, csrf, loginUrl, serverErrors, googleUrl }: RegisterFormProps) {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [emailTouched, setEmailTouched] = useState(false);
@@ -26,7 +29,7 @@ export function RegisterForm({ action, csrf, loginUrl, serverErrors }: RegisterF
   const [submitting, setSubmitting] = useState(false);
   // server errors stay until the user edits that field
   const [server, setServer] = useState(serverErrors);
-  const hadServerErrors = serverErrors.username.length + serverErrors.email.length + serverErrors.password.length > 0;
+  const hadFieldErrors = serverErrors.username.length + serverErrors.email.length + serverErrors.password.length > 0;
 
   const emailInvalid = emailTouched && email.length > 0 && !EMAIL_PATTERN.test(email);
   const emailErrors = emailInvalid ? ["Enter a valid email address, like name@example.com."] : server.email;
@@ -42,6 +45,12 @@ export function RegisterForm({ action, csrf, loginUrl, serverErrors }: RegisterF
         </>
       }
     >
+      {googleUrl && (
+        <>
+          <GoogleButton action={googleUrl} csrf={csrf} label="Sign up with Google" />
+          <OrDivider />
+        </>
+      )}
       <form
         method="POST"
         action={action}
@@ -56,7 +65,8 @@ export function RegisterForm({ action, csrf, loginUrl, serverErrors }: RegisterF
         }}
       >
         <CsrfInput token={csrf} />
-        {hadServerErrors && <FormErrors errors={["Your account wasn't created. Please fix the errors below and try again."]} />}
+        <FormErrors errors={serverErrors.form} />
+        {hadFieldErrors && <FormErrors errors={["Your account wasn't created. Please fix the errors below and try again."]} />}
         <TextField
           label="Username"
           name="username"

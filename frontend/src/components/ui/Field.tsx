@@ -122,16 +122,19 @@ export function TextAreaField({ label, hint, errors = [], aside, id, className, 
 }
 
 /** Errors that don't belong to one field (e.g. a Django form's non_field_errors). */
-export function FormErrors({ errors }: { errors: string[] }) {
+export function FormErrors({ errors, children }: { errors: string[]; children?: ReactNode }) {
   if (errors.length === 0) return null;
   return (
     <div className={styles.formErrors} role="alert">
       <AlertCircle aria-hidden="true" />
-      <ul>
-        {errors.map((error) => (
-          <li key={error}>{error}</li>
-        ))}
-      </ul>
+      <div className={styles.formErrorsBody}>
+        <ul>
+          {errors.map((error) => (
+            <li key={error}>{error}</li>
+          ))}
+        </ul>
+        {children}
+      </div>
     </div>
   );
 }

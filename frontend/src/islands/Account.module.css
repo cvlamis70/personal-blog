@@ -126,3 +126,77 @@
   color: var(--text-subtle);
   transition: transform var(--duration) var(--ease-out);
 }
+
+.signIn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.signInLogo {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* POST actions (confirm email, connect Google) look like the link rows */
+button.row {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.emailValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.verified,
+.unverified {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.verified {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.unverified {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.verified svg,
+.unverified svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+/* "Confirm your email" notice under the details (not-confirmed accounts) */
+.confirmNotice {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  color: var(--text);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.confirmNotice p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,6 @@
+Django
+python-dotenv
+psycopg2
+Pillow
+django-password-validators
+Whitenoise

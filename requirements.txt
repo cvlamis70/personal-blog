@@ -4,3 +4,7 @@ psycopg2
 Pillow
 django-password-validators
 Whitenoise
+django-allauth==65.22.1
+requests
+PyJWT
+cryptography

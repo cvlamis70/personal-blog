@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Resend confirmation email{% endblock %}
+
+{% block content %}
+<div data-component="ResetPasswordRequest"
+     data-action="{% url 'resend-confirmation' %}"
+     data-login-url="{% url 'login' %}"
+     data-title="Resend confirmation email"
+     data-subtitle="Enter the email you registered with and we'll send you a new link to activate your account."
+     data-submit-label="Send confirmation link">
+    <div class="fallback">
+        <h1>Resend confirmation email</h1>
+        <form method="POST" action="{% url 'resend-confirmation' %}">
+            {% csrf_token %}
+            <label for="id_email">Email</label>
+            <input type="email" name="email" id="id_email" value="{{ email }}" maxlength="254" autocomplete="email" required>
+            {% if email_error %}
+                <ul>
+                    <li data-error-for="email">{{ email_error }}</li>
+                </ul>
+            {% endif %}
+            <button type="submit">Send confirmation link</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% comment %}
+  django-allauth: shown when /accounts/google/login/ is opened with a plain GET
+  (e.g. a bookmarked link). Sign-in only starts after this POST, which protects
+  against cross-site login tricks.
+{% endcomment %}
+
+{% block title %}Continue with Google{% endblock %}
+
+{% block content %}
+<div data-component="InfoPanel"
+     data-icon="google"
+     data-title="Continue with Google"
+     data-action-label="Continue to Google"
+     data-form-action="{{ request.get_full_path }}"
+     data-secondary-label="Back to log in"
+     data-secondary-href="{% url 'login' %}">
+    <div class="fallback">
+        <p>You are about to sign in to the blog with your Google account.</p>
+        <form method="POST" action="{{ request.get_full_path }}">
+            {% csrf_token %}
+            <button type="submit">Continue to Google</button>
+        </form>
+        <a href="{% url 'login' %}">Back to log in</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% comment %}django-allauth: the user pressed "Cancel" on Google's screen.{% endcomment %}
+
+{% block title %}Sign-in cancelled{% endblock %}
+
+{% block content %}
+<div data-component="InfoPanel"
+     data-icon="info"
+     data-title="Sign-in cancelled"
+     data-action-label="Back to log in"
+     data-action-href="{% url 'login' %}">
+    <div class="fallback">
+        <p>You cancelled signing in with Google. Nothing was changed.</p>
+        <p>If that was a mistake, go back and try again, or log in with your username and password.</p>
+        <a href="{% url 'login' %}">Back to log in</a>
+    </div>
+</div>
+{% endblock %}

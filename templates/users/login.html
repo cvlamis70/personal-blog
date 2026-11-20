@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load socialaccount %}
 
 {% block title %}Log in{% endblock %}
 
@@ -6,9 +7,18 @@
 <div data-component="LoginForm"
      data-action="{% url 'login' %}"
      data-reset-url="{% url 'reset_password' %}"
-     data-register-url="{% url 'register' %}">
+     data-register-url="{% url 'register' %}"
+     data-resend-url="{% url 'resend-confirmation' %}"{% if GOOGLE_LOGIN_ENABLED %}
+     data-google-url="{% provider_login_url 'google' process='login' %}"{% endif %}>
     <div class="fallback">
         <h1>Login</h1>
+        {% if GOOGLE_LOGIN_ENABLED %}
+        <form method="POST" action="{% provider_login_url 'google' process='login' %}">
+            {% csrf_token %}
+            <button type="submit">Continue with Google</button>
+        </form>
+        <p>or</p>
+        {% endif %}
         <form method="POST" action="{% url 'login' %}">
             {% csrf_token %}
             <label for="username">Username</label>

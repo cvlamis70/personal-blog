@@ -1,0 +1,10 @@
+{% autoescape off %}Hi {{ user.username }},
+
+{% if activating %}Thanks for signing up at {{ site_name }}. Please confirm that this is your email address to activate your account:{% else %}Please confirm that this is your email address for your account at {{ site_name }}:{% endif %}
+
+{{ confirm_url }}
+
+The link works once and expires in {{ expiry }}.
+
+If you didn't {% if activating %}sign up{% else %}ask for this{% endif %}, you can ignore this email. {% if activating %}Someone may have typed your address by mistake; the account won't be activated and will be deleted automatically.{% endif %}
+{% endautoescape %}

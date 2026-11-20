@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% comment %}django-allauth: Google sign-in failed (expired link, denied access, misconfiguration).{% endcomment %}
+
+{% block title %}Google sign-in failed{% endblock %}
+
+{% block content %}
+<div data-component="InfoPanel"
+     data-icon="error"
+     data-title="Google sign-in failed"
+     data-action-label="Back to log in"
+     data-action-href="{% url 'login' %}">
+    <div class="fallback">
+        <p>Something went wrong while signing you in with Google.</p>
+        <p>Please try again. If it keeps happening, log in with your username and password instead.</p>
+        <a href="{% url 'login' %}">Back to log in</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% comment %}django-allauth: Google sign-in to an account that is deactivated.{% endcomment %}
+
+{% block title %}Account deactivated{% endblock %}
+
+{% block content %}
+<div data-component="InfoPanel"
+     data-icon="error"
+     data-title="Account deactivated"
+     data-action-label="Back to log in"
+     data-action-href="{% url 'login' %}">
+    <div class="fallback">
+        <p>This account has been deactivated and can't be used to sign in.</p>
+        <a href="{% url 'login' %}">Back to log in</a>
+    </div>
+</div>
+{% endblock %}

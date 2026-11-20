@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% comment %}
+  django-allauth: first Google sign-in when the username made from the email
+  is already taken (users/adapters.py). The person picks another username;
+  the email is fixed to the one Google verified (users/forms.py).
+{% endcomment %}
+
+{% block title %}Choose a username{% endblock %}
+
+{% block content %}
+<div data-component="ChooseUsername"
+     data-action="{% url 'socialaccount_signup' %}"
+     data-email="{{ form.email.value|default:'' }}"
+     data-suggestion-problem="{{ form.suggestion_problem }}"
+     data-cancel-url="{% url 'login' %}">
+    <div class="fallback">
+        <h1>Choose a username</h1>
+        <p>You're signing up with Google as {{ form.email.value }}. Please choose a username.</p>
+        {% if not form.is_bound and form.suggestion_problem %}<p>{{ form.suggestion_problem }}</p>{% endif %}
+        <form method="POST" action="{% url 'socialaccount_signup' %}">
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}
+                <ul><li data-error-for="__all__">{{ error }}</li></ul>
+            {% endfor %}
+            <label for="id_username">Username</label>
+            <input type="text" name="username" id="id_username" value="{{ form.username.value|default:'' }}" maxlength="150" autocomplete="username" required>
+            {% if form.username.errors %}
+                <ul>
+                    {% for error in form.username.errors %}
+                        <li data-error-for="username">{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            {{ redirect_field }}
+            <button type="submit">Create account</button>
+        </form>
+        <a href="{% url 'login' %}">Cancel</a>
+    </div>
+</div>
+{% endblock %}

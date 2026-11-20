@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load socialaccount %}
 
 {% block title %}Account{% endblock %}
 
@@ -8,6 +9,11 @@
      data-email="{{ user.email }}"
      data-regular-user="{% if not user.is_superuser and not user.is_staff %}1{% else %}0{% endif %}"
      data-superuser="{{ user.is_superuser|yesno:'1,0' }}"
+     data-has-password="{{ user.has_usable_password|yesno:'1,0' }}"
+     data-email-verified="{{ email_verified|yesno:'1,0' }}"
+     data-verify-email-url="{% url 'verify-email' %}"
+     data-google-connected="{{ google_connected|yesno:'1,0' }}"{% if GOOGLE_LOGIN_ENABLED and not google_connected and not user.is_superuser and not user.is_staff %}
+     data-google-connect-url="{% provider_login_url 'google' process='connect' %}"{% endif %}
      data-change-password-url="{% url 'change-password' %}"
      data-my-posts-url="{% url 'my-posts' %}"
      data-create-post-url="{% url 'create-post' %}"
@@ -17,8 +23,28 @@
         <h1>Welcome, {{ user.username }}</h1>
         <h2>Account info</h2>
         <p><strong>Username:</strong> {{ user.username }}</p>
+        {% if user.is_superuser or user.is_staff %}
         <p><strong>Email:</strong> {{ user.email }}</p>
+        {% else %}
+        <p><strong>Email:</strong> {{ user.email }} {% if email_verified %}(confirmed){% else %}(not confirmed){% endif %}</p>
+        {% endif %}
+        {% if user.email and not email_verified and not user.is_superuser and not user.is_staff %}
+        <form method="POST" action="{% url 'verify-email' %}">
+            {% csrf_token %}
+            <button type="submit">Send confirmation email</button>
+        </form>
+        {% endif %}
+        {% if google_connected %}
+        <p>Google account connected.</p>
+        {% elif GOOGLE_LOGIN_ENABLED and not user.is_superuser and not user.is_staff %}
+        <form method="POST" action="{% provider_login_url 'google' process='connect' %}">
+            {% csrf_token %}
+            <button type="submit">Connect Google account</button>
+        </form>
+        {% endif %}
+        {% if user.has_usable_password %}
         <a href="{% url 'change-password' %}">Change Password</a>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

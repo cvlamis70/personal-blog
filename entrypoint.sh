@@ -5,6 +5,9 @@ python manage.py makemigrations
 
 python manage.py migrate
 
+# Remove registrations whose email was never confirmed (link expired)
+python manage.py delete_unconfirmed_users
+
 # Create the superuser from .env (passed in by docker-compose's env_file):
 #   DJANGO_SUPERUSER_USERNAME, DJANGO_SUPERUSER_EMAIL, DJANGO_SUPERUSER_PASSWORD
 # Skipped if the username or password is missing, or if the user already exists.

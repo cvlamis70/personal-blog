@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+<div data-component="PostDetail"
+     data-title="{{ post.title }}"
+     data-creator="{{ post.creator }}"
+     data-created-at="{{ post.created_at|date:'c' }}"
+     data-is-owner="{% if post.creator == user.username %}1{% else %}0{% endif %}"
+     data-back-url="{% url 'posts' %}"
+     data-edit-url="{% url 'edit-post' post.id %}"
+     data-delete-url="{% url 'delete-post' post.id %}">
+    <div class="fallback">
+        <a href="{% url 'posts' %}">&larr; Back</a>
+        <h1>{{ post.title }}</h1>
+        <div class="content" data-content>{{ post.content }}</div>
+        <p>created by: {{ post.creator }}</p>
+        <p>created at: {{ post.created_at }}</p>
+    </div>
+</div>
+{% endblock %}

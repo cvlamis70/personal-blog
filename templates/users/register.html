@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div data-component="RegisterForm"
+     data-action="{% url 'register' %}"
+     data-login-url="{% url 'login' %}">
+    <div class="fallback">
+        <h1>Register</h1>
+        <form method="POST" action="{% url 'register' %}">
+            {% csrf_token %}
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" placeholder="username" required>
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="email" required>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="password" required>
+            <button type="submit">Register</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

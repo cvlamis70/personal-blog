@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Page not found{% endblock %}
+
+{% block content %}
+<div data-component="ErrorPage"
+     data-code="404"
+     data-title="Page not found"
+     data-message="The page you're looking for doesn't exist or may have been moved."
+     data-home-url="{% url 'index' %}">
+    <div class="fallback">
+        <h1>Error 404: Page not found</h1>
+        <p>The page you're looking for doesn't exist or may have been moved.</p>
+        <a href="{% url 'index' %}">Go home</a>
+    </div>
+</div>
+{% endblock %}

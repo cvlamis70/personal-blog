@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>{% block title %}Home{% endblock %} · My Blog</title>
+    {# Mark JS as available and apply the saved theme before first paint (no flash). #}
+    <script>
+        document.documentElement.classList.add('js');
+        try {
+            var theme = localStorage.getItem('theme');
+            if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="{% static 'frontend/main.css' %}">
+    <script type="module" src="{% static 'frontend/main.js' %}"></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header data-component="Navbar"
+            data-authenticated="{{ user.is_authenticated|yesno:'1,0' }}"
+            data-superuser="{{ user.is_superuser|yesno:'1,0' }}"
+            data-staff="{{ user.is_staff|yesno:'1,0' }}"
+            data-username="{{ user.username }}"
+            data-path="{{ request.path }}"
+            data-home-url="{% url 'index' %}"
+            data-login-url="{% url 'login' %}"
+            data-register-url="{% url 'register' %}"
+            data-posts-url="{% url 'posts' %}"
+            data-create-post-url="{% url 'create-post' %}"
+            data-account-url="{% url 'account' %}"
+            data-logout-url="{% url 'logout' %}"
+            data-admin-url="{% url 'admin:index' %}">
+        {# Fallback navigation (shown if JavaScript is unavailable) #}
+        <nav class="fallback-nav">
+            <a href="{% url 'index' %}">Home</a>
+            {% if not user.is_authenticated %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
+            {% if user.is_authenticated and not user.is_superuser and not user.is_staff %}
+                <a href="{% url 'posts' %}">Posts</a>
+                <a href="{% url 'create-post' %}">Create Post</a>
+            {% endif %}
+            {% if user.is_authenticated and user.is_superuser %}
+                <a href="{% url 'admin:index' %}">Admin</a>
+            {% endif %}
+            {% if user.is_authenticated %}
+                <a href="{% url 'logout' %}">Logout</a>
+                <a href="{% url 'account' %}">Account</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    {# Django messages are rendered once, here, for every page. #}
+    <div data-component="FlashMessages" class="flash-fallback">
+        {% if messages %}
+            <ul>
+                {% for message in messages %}
+                    <li data-level="{{ message.tags|default:'info' }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+    <main id="main" class="site-main">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        &copy; {% now "Y" %} My Blog
+    </footer>
+</body>
+</html>

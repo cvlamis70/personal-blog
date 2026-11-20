@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit post{% endblock %}
+
+{% block content %}
+<div data-component="PostForm"
+     data-mode="edit"
+     data-action="{% url 'edit-post' post.id %}"
+     data-cancel-url="{% url 'my-posts' %}">
+    <div class="fallback">
+        <h1>Edit Post</h1>
+        <form method="POST" action="{% url 'edit-post' post.id %}">
+            {% csrf_token %}
+            <label for="title">Title</label>
+            <input type="text" name="title" id="title" value="{{ post.title }}" maxlength="100" required>
+            <label for="content">Content</label>
+            <textarea name="content" id="content" rows="20" required>{{ post.content }}</textarea>
+            <button type="submit">Edit Post</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Bad request{% endblock %}
+
+{% block content %}
+<div data-component="ErrorPage"
+     data-code="400"
+     data-title="Bad request"
+     data-message="The browser (or proxy) sent a request that this server could not understand."
+     data-home-url="{% url 'index' %}">
+    <div class="fallback">
+        <h1>Error 400: Bad Request</h1>
+        <p>The browser (or proxy) sent a request that this server could not understand.</p>
+        <a href="{% url 'index' %}">Go home</a>
+    </div>
+</div>
+{% endblock %}

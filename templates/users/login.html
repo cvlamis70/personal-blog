@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+<div data-component="LoginForm"
+     data-action="{% url 'login' %}"
+     data-reset-url="{% url 'reset_password' %}"
+     data-register-url="{% url 'register' %}">
+    <div class="fallback">
+        <h1>Login</h1>
+        <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" placeholder="username" required>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="password" required>
+            <button type="submit">Login</button>
+            <a href="{% url 'reset_password' %}">Forgot Password?</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

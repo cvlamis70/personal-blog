@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Something went wrong{% endblock %}
+
+{% block content %}
+<div data-component="ErrorPage"
+     data-code="500"
+     data-title="Something went wrong"
+     data-message="Something went wrong on our end. Please try again later."
+     data-home-url="{% url 'index' %}">
+    <div class="fallback">
+        <h1>Error 500: Internal Server Error</h1>
+        <p>Something went wrong on our end. Please try again later.</p>
+        <a href="{% url 'index' %}">Go home</a>
+    </div>
+</div>
+{% endblock %}

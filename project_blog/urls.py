@@ -16,11 +16,19 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.views.generic import RedirectView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('users.urls')),
     path('', include('blog.urls')),
+    # "Continue with Google" (django-allauth). allauth's own login, logout and
+    # connections pages are sent to the blog's pages, so only the Google flow
+    # (/accounts/google/login/ and its callback) is served by allauth.
+    path('accounts/login/', RedirectView.as_view(pattern_name='login', query_string=True)),
+    path('accounts/logout/', RedirectView.as_view(pattern_name='logout')),
+    path('accounts/3rdparty/', RedirectView.as_view(pattern_name='account')),
+    path('accounts/', include('allauth.urls')),
 ]
 
 # handler for error 404

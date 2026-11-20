@@ -4,8 +4,15 @@ from django.contrib import messages
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.views.decorators.http import require_POST
 from users.decorators import unauthorised_users
+from users import verification
+from users.usernames import RESERVED_USERNAME_MESSAGE, is_reserved_username
+import logging
 import re
+
+logger = logging.getLogger(__name__)
 
 
 def is_valid_email(email):
@@ -40,10 +47,16 @@ def register(request):
             messages.info(request, 'Invalid email')
             return render(request, 'users/register.html')
         
+        # "admin" and look-alikes are reserved for accounts created by hand
+        if is_reserved_username(username):
+            messages.info(request, RESERVED_USERNAME_MESSAGE)
+            return redirect('register')
+
         if User.objects.filter(username=username).exists():
             messages.info(request, 'Username already exists')
             return redirect('register')
-        elif User.objects.filter(email=email).exists():
+        # unconfirmed registrations don't reserve an email (see users/verification.py)
+        elif verification.email_taken(email):
             messages.info(request, 'Email already exists')
             return redirect('register')
         else:
@@ -54,9 +67,19 @@ def register(request):
                 for message in e.messages:
                     messages.info(request, message)
                 return redirect('register')
-            user = User.objects.create_user(username=username, email=email, password=password)
-            user.save()
-            return redirect('login')
+            # The account stays inactive until the emailed link is clicked, which
+            # proves the person registering owns this email address.
+            try:
+                with transaction.atomic():
+                    user = verification.create_unconfirmed_user(username, email, password)
+                    verification.send_confirmation_email(request, user)
+            except Exception:
+                logger.exception('Could not send the confirmation email to a new user')
+                messages.info(request, "We couldn't send the confirmation email. Please try again later.")
+                return redirect('register')
+            verification.resend_allowed(email)  # start the resend cooldown
+            request.session['confirmation_email'] = email
+            return redirect('confirm-email-sent')
     else:
         return render(request, 'users/register.html')
 
@@ -75,7 +98,7 @@ def login(request):
         
         # check whether an account with that username exists
         try: 
-            user = User.objects.get(username=username)
+            existing = User.objects.get(username=username)
         except User.DoesNotExist:
             messages.info(request, 'An account with that username does not exist')
             return redirect('register')
@@ -90,6 +113,10 @@ def login(request):
                 return redirect('/admin/')
             else:
                 return redirect('posts')
+        # right password, but the email was never confirmed
+        elif verification.is_unconfirmed(existing) and existing.check_password(password):
+            messages.info(request, 'Please confirm your email address before logging in.')
+            return redirect('login')
         else:
             messages.info(request, 'Invalid credentials')
             return redirect('login')
@@ -113,7 +140,11 @@ def account(request):
     #     messages.info(request, 'You are not logged in')
     #     return redirect('login')
     
-    return render(request, 'users/account.html', {'user': request.user})
+    return render(request, 'users/account.html', {
+        'user': request.user,
+        'email_verified': verification.is_email_verified(request.user),
+        'google_connected': request.user.socialaccount_set.filter(provider='google').exists(),
+    })
 
 
 @login_required(login_url='login')
@@ -121,7 +152,12 @@ def change_password(request):
     # if not request.user.is_authenticated:
     #     messages.info(request, 'You are not logged in')
     #     return redirect('login')
-    
+
+    # accounts created with "Continue with Google" have no password to change
+    if not request.user.has_usable_password():
+        messages.info(request, 'Your account uses Google sign-in, so it has no password to change.')
+        return redirect('account')
+
     if request.method == 'POST':
         old_password = request.POST.get('old_password')
         new_password = request.POST.get('new_password')
@@ -153,6 +189,79 @@ def change_password(request):
             return redirect('account')
     else:
         return render(request, 'users/change-password.html')
+
+
+# ---------- email confirmation (see users/verification.py) ----------
+
+def confirm_email_sent(request):
+    # the address is only known right after registering / resending
+    return render(request, 'users/confirm_email_sent.html', {
+        'email': request.session.pop('confirmation_email', ''),
+    })
+
+
+def confirm_email(request, uidb64, token):
+    # GET only shows a "Confirm" button; the POST does the work, so email
+    # scanners that open links automatically can't confirm an account.
+    user = verification.user_from_uidb64(uidb64)
+    valid = user is not None and verification.confirmation_tokens.check_token(user, token)
+
+    if request.method == 'POST' and valid:
+        if not verification.confirm_email(user):
+            messages.info(request, 'This email address is already confirmed on another account.')
+            return redirect('index' if request.user.is_authenticated else 'login')
+        if request.user.is_authenticated:
+            messages.success(request, 'Your email address is confirmed.')
+            return redirect('account' if request.user == user else 'index')
+        messages.success(request, 'Your email address is confirmed. You can now log in.')
+        return redirect('login')
+
+    return render(request, 'users/confirm_email.html', {'validlink': valid})
+
+
+def resend_confirmation(request):
+    email_error = ''
+    email = ''
+    if request.method == 'POST':
+        email = (request.POST.get('email') or '').strip()
+        if not is_valid_email(email):
+            email_error = 'Enter a valid email address.'
+        else:
+            # Same response whether or not the address has a pending account,
+            # so the form can't be used to find out who registered.
+            if verification.resend_allowed(email):
+                for user in verification.unconfirmed_users_with_email(email):
+                    try:
+                        verification.send_confirmation_email(request, user)
+                    except Exception:
+                        logger.exception('Could not resend a confirmation email')
+            request.session['confirmation_email'] = email
+            return redirect('confirm-email-sent')
+    return render(request, 'users/resend_confirmation.html', {'email': email, 'email_error': email_error})
+
+
+@login_required(login_url='login')
+@require_POST
+def verify_email(request):
+    # for accounts created before email confirmation existed
+    user = request.user
+    if user.is_superuser or user.is_staff:
+        # admins are created from the terminal and never need to confirm
+        messages.info(request, "Admin accounts don't need email confirmation.")
+    elif not user.email:
+        messages.info(request, 'Your account has no email address to confirm.')
+    elif verification.is_email_verified(user):
+        messages.info(request, 'Your email address is already confirmed.')
+    elif not verification.resend_allowed(user.email):
+        messages.info(request, 'A confirmation email was sent recently. Please wait a minute and try again.')
+    else:
+        try:
+            verification.send_confirmation_email(request, user)
+            messages.success(request, f'We sent a confirmation link to {user.email}.')
+        except Exception:
+            logger.exception('Could not send a confirmation email')
+            messages.info(request, "We couldn't send the confirmation email. Please try again later.")
+    return redirect('account')
 
 
 # an error handler view function for error 404

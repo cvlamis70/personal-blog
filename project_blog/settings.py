@@ -48,6 +48,11 @@ INSTALLED_APPS = [
     'users',
     'blog',
     'django_password_validators',
+    # "Continue with Google" sign-in (django-allauth)
+    'allauth',
+    'allauth.account',
+    'allauth.socialaccount',
+    'allauth.socialaccount.providers.google',
 ]
 
 MIDDLEWARE = [
@@ -57,6 +62,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 
@@ -75,6 +81,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'users.context_processors.google_login',
             ],
         },
     },
@@ -151,9 +158,58 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 # EMAIL CONFIGURATION
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# Used for password-reset and account-confirmation emails. For local development
+# without Gmail, set EMAIL_BACKEND='django.core.mail.backends.console.EmailBackend'
+# in .env to print the emails (and their links) in the runserver terminal instead.
+EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
 EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
+
+
+# GOOGLE SIGN-IN (django-allauth)
+# Optional: the "Continue with Google" button only appears when both values are
+# set in .env. See README.md -> "Sign in with Google" for how to get them.
+GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID', '').strip()
+GOOGLE_CLIENT_SECRET = os.getenv('GOOGLE_CLIENT_SECRET', '').strip()
+GOOGLE_LOGIN_ENABLED = bool(GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET)
+
+AUTHENTICATION_BACKENDS = [
+    # username + password login (users.views.login)
+    'django.contrib.auth.backends.ModelBackend',
+    # Google sign-in
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
+
+LOGIN_URL = 'login'
+
+SOCIALACCOUNT_PROVIDERS = {
+    'google': {
+        'APPS': [
+            {'client_id': GOOGLE_CLIENT_ID, 'secret': GOOGLE_CLIENT_SECRET, 'key': ''},
+        ] if GOOGLE_LOGIN_ENABLED else [],
+        'SCOPE': ['openid', 'profile', 'email'],
+        'AUTH_PARAMS': {'prompt': 'select_account'},
+        'OAUTH_PKCE_ENABLED': True,
+    },
+}
+
+# allauth only does social login; the users app keeps password login and sign-up.
+SOCIALACCOUNT_ONLY = True
+ACCOUNT_EMAIL_VERIFICATION = 'none'
+SOCIALACCOUNT_AUTO_SIGNUP = True
+# shown only when the username made from the Google email is taken
+SOCIALACCOUNT_FORMS = {'signup': 'users.forms.GoogleSignupForm'}
+# the Google button must be a POST (with CSRF), never a plain link
+SOCIALACCOUNT_LOGIN_ON_GET = False
+# Never log into an existing account just because the Google email matches it:
+# such sign-ins are refused, and the owner links Google from the Account page.
+# Admins can't use Google at all. See the rules in users/adapters.py.
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = False
+ACCOUNT_ADAPTER = 'users.adapters.AccountAdapter'
+SOCIALACCOUNT_ADAPTER = 'users.adapters.SocialAccountAdapter'
+# set to "https" in production so the callback URL sent to Google is https://
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = os.getenv('ACCOUNT_DEFAULT_HTTP_PROTOCOL', 'http')

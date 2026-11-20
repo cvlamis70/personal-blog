@@ -1,0 +1,120 @@
+.hero {
+  display: grid;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-4) 0 var(--space-7);
+}
+
+@media (min-width: 860px) {
+  .hero {
+    grid-template-columns: 1.2fr 1fr;
+    padding-top: var(--space-7);
+  }
+}
+
+.copy {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.eyebrow {
+  justify-self: start;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-size: clamp(2.4rem, 1.6rem + 3.6vw, 4.2rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  max-width: 34rem;
+  color: var(--text-muted);
+  font-size: var(--text-lg);
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.art {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: min(100%, 26rem);
+  aspect-ratio: 1;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: 32px;
+  /* the logo artwork has a white background, so the frame stays white in both themes */
+  background: #ffffff;
+  box-shadow: var(--shadow-md);
+}
+
+.art img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  transition: transform 400ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .art:hover img {
+    transform: translateY(-4px) rotate(-1deg);
+  }
+}
+
+.features {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 720px) {
+  .features {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.feature {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.featureIcon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.featureIcon svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.featureTitle {
+  font-size: var(--text-lg);
+}
+
+.featureBody {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}

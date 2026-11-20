@@ -1,0 +1,133 @@
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.aside {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.control {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  /* 16px minimum keeps iOS from zooming the page on focus */
+  font-size: max(16px, var(--text-base));
+  transition:
+    border-color var(--duration) ease,
+    box-shadow var(--duration) ease;
+}
+
+.control::placeholder {
+  color: var(--text-subtle);
+}
+
+.control:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.control[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.textarea {
+  min-height: 16rem;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.withAction {
+  position: relative;
+}
+
+.withAction .control {
+  padding-right: 3rem;
+}
+
+.inlineAction {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.inlineAction:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.inlineAction svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.hint {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.errors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
+
+.errors li,
+.formErrors {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.errors svg,
+.formErrors svg {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.2em;
+}
+
+.formErrors {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+.formErrors ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

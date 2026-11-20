@@ -1,0 +1,20 @@
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.md {
+  padding: var(--space-5);
+}
+
+.lg {
+  padding: var(--space-5);
+}
+
+@media (min-width: 640px) {
+  .lg {
+    padding: var(--space-6) var(--space-7);
+  }
+}

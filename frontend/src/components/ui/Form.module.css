@@ -1,0 +1,26 @@
+/* Shared form layout for the auth and post forms. */
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.actionsEnd {
+  justify-content: flex-end;
+}
+
+.link {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.matchError {
+  color: var(--danger);
+}

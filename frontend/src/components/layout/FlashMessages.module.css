@@ -1,0 +1,134 @@
+.region {
+  position: fixed;
+  top: calc(var(--header-height) + var(--space-3));
+  right: var(--space-4);
+  left: var(--space-4);
+  z-index: 60;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .region {
+    left: auto;
+    width: 24rem;
+  }
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toast {
+  --tone: var(--accent);
+  --tone-soft: var(--accent-soft);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  pointer-events: auto;
+  animation: toast-in 260ms var(--ease-out) both;
+}
+
+.toast:nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.toast:nth-child(3) {
+  animation-delay: 100ms;
+}
+
+.error {
+  --tone: var(--danger);
+  --tone-soft: var(--danger-soft);
+}
+
+.warning {
+  --tone: #b7791f;
+  --tone-soft: #fdf3dc;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-full);
+  background: var(--tone-soft);
+  color: var(--tone);
+}
+
+.icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  padding-top: 0.15rem;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-subtle);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.close svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--tone);
+  opacity: 0.5;
+  transform-origin: left;
+  animation: drain linear forwards;
+}
+
+.paused {
+  animation-play-state: paused;
+}
+
+@keyframes drain {
+  to {
+    transform: scaleX(0);
+  }
+}

@@ -1,0 +1,35 @@
+.page {
+  max-width: 50rem;
+  margin: 0 auto;
+}
+
+.limit {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.actions {
+  justify-content: flex-end;
+}
+
+.shortcut {
+  display: none;
+  margin-right: auto;
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
+}
+
+.shortcut kbd {
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shortcut {
+    display: inline;
+  }
+}

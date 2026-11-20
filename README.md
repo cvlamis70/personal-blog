@@ -1,4 +1,4 @@
-# My Blog
+# Bloglet
 
 A personal blog web application. Users can register (confirming their email address), log in with a password or with Google, write, edit and delete their own posts, and read posts from everyone else.
 
@@ -117,7 +117,7 @@ App passwords only exist for accounts with 2-Step Verification.
 `EMAIL_HOST_USER` is simply the Gmail address you're signed in with. `EMAIL_HOST_PASSWORD` is **not** that account's normal password: it's an app password that Google generates for the blog alone, and you can revoke it at any time without changing your real password.
 
 1. Go to **https://myaccount.google.com/apppasswords**. You may be asked to sign in again.
-2. Enter a name, e.g. `My Blog`, and click **Create**.
+2. Enter a name, e.g. `Bloglet`, and click **Create**.
 3. Google shows a 16-character password like `abcd efgh ijkl mnop`. Copy it now; Google won't show it again.
 
 Lost it? You can't view it again; delete it on the same page and create a new one.
@@ -198,7 +198,7 @@ This is separate from the Gmail app password above: that one *sends* emails, thi
 
 #### 1. Create a Google Cloud project and consent screen
 
-1. Go to **https://console.cloud.google.com/** and sign in. Create a project, e.g. `My Blog`, from the project picker at the top.
+1. Go to **https://console.cloud.google.com/** and sign in. Create a project, e.g. `Bloglet`, from the project picker at the top.
 2. Open **APIs & Services → OAuth consent screen** (shown as *Google Auth Platform* on newer consoles) and click **Get started**.
 3. Fill in the app name and a support email, choose **External** as the audience, add a developer contact email, and finish.
 4. Under **Data access** (or *Scopes*), you need only `openid`, `.../auth/userinfo.email` and `.../auth/userinfo.profile`. These are the defaults and don't require Google's review.
@@ -207,7 +207,7 @@ This is separate from the Gmail app password above: that one *sends* emails, thi
 #### 2. Create the OAuth client (this gives you the ID and secret)
 
 1. Open **APIs & Services → Credentials → Create credentials → OAuth client ID** (or *Clients → Create client*).
-2. Application type: **Web application**. Name: e.g. `My Blog web`.
+2. Application type: **Web application**. Name: e.g. `Bloglet web`.
 3. Under **Authorised redirect URIs**, add every address you open the blog with, each ending in `/accounts/google/login/callback/`:
 
    ```

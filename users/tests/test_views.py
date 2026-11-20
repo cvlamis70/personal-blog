@@ -118,10 +118,11 @@ class TestViews(TestCase):
 
         # check if the user is redirected after registration
         self.assertEqual(response.status_code, 302)
-        # check if the user is redirected to the login page
-        self.assertEqual(response.url, self.login_url)
-        # check if the user is created
+        # check if the user is redirected to the "check your email" page
+        self.assertEqual(response.url, reverse('confirm-email-sent'))
+        # check if the user is created, inactive until the email is confirmed
         self.assertTrue(User.objects.filter(username='testuser1').exists())
+        self.assertFalse(User.objects.get(username='testuser1').is_active)
 
     def test_register_POST_no_data(self):
         # send a POST request to the server for the register url
@@ -254,6 +255,6 @@ class TestViews(TestCase):
             'password': 'testpassword1'
         })
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, self.login_url)
+        self.assertEqual(response.url, reverse('confirm-email-sent'))
         self.assertTrue(User.objects.filter(username='testuser2').exists())
         self.assertTrue(User.objects.all().count(), 2)

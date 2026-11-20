@@ -1,0 +1,32 @@
+version : '3'
+services:
+  db:
+    image: postgres:latest
+#    volumes:
+#      - ./data/db:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=${DB_NAME}
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+  web:
+    build: .
+#    environment:
+#      - EMAIL_HOST_USER=${EMAIL_HOST_USER}
+#      - EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD}
+    env_file:
+      - .env
+    # entrypoint.sh creates the superuser from the DJANGO_SUPERUSER_* variables;
+    # their values come from the ADMIN_* entries in .env.
+    # ":?" makes `docker compose up` stop with that message if one is missing.
+    environment:
+      - DJANGO_SUPERUSER_USERNAME=${ADMIN_USERNAME:?ADMIN_USERNAME is not set in .env}
+      - DJANGO_SUPERUSER_EMAIL=${ADMIN_EMAIL:?ADMIN_EMAIL is not set in .env}
+      - DJANGO_SUPERUSER_PASSWORD=${ADMIN_PASSWORD:?ADMIN_PASSWORD is not set in .env}
+#    volumes:
+#      - .:/django-blog
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db

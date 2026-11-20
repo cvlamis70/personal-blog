@@ -37,14 +37,14 @@
 }
 
 .logo {
-  display: grid;
-  place-items: center;
+  display: block;
+  flex: none;
   width: 2rem;
   height: 2rem;
-  border-radius: 10px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 1.05rem;
+}
+
+.brandAccent {
+  color: var(--accent);
 }
 
 .primary {

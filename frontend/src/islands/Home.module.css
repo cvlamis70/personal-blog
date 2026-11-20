@@ -49,28 +49,41 @@
 
 .art {
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
   justify-self: center;
   width: min(100%, 26rem);
   aspect-ratio: 1;
   padding: var(--space-5);
   border: 1px solid var(--border);
   border-radius: 32px;
-  /* the logo artwork has a white background, so the frame stays white in both themes */
-  background: #ffffff;
+  background: var(--surface);
   box-shadow: var(--shadow-md);
 }
 
-.art img {
-  width: 100%;
+.mark {
+  width: min(160px, 40vw);
   height: auto;
-  object-fit: contain;
   transition: transform 400ms var(--ease-out);
 }
 
+.wordmark {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+}
+
+.wordmark span {
+  color: var(--accent);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .art:hover img {
-    transform: translateY(-4px) rotate(-1deg);
+  .art:hover .mark {
+    transform: translateY(-4px) rotate(-4deg);
   }
 }
 

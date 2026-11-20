@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light dark">
-    <title>{% block title %}Home{% endblock %} · My Blog</title>
+    <title>{% block title %}Home{% endblock %} · Bloglet</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'assets/bloglet-logo.svg' %}">
     {# Mark JS as available and apply the saved theme before first paint (no flash). #}
     <script>
         document.documentElement.classList.add('js');
@@ -72,7 +73,7 @@
     </main>
 
     <footer class="site-footer">
-        &copy; {% now "Y" %} My Blog
+        &copy; {% now "Y" %} Bloglet
     </footer>
 </body>
 </html>

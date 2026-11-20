@@ -58,7 +58,6 @@ export const islands: Record<string, Island> = {
     authenticated: flag(el, "authenticated"),
     regularUser: flag(el, "regularUser"),
     username: str(el, "username"),
-    imageSrc: str(el, "imageSrc"),
     urls: {
       posts: str(el, "postsUrl"),
       createPost: str(el, "createPostUrl"),

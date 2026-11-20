@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { LogOut, Menu, NotebookPen, PenLine, Shield, X } from "lucide-react";
 import { cx } from "../../lib/cx";
 import { Avatar } from "../ui/Avatar";
+import { BlogletMark } from "../ui/BlogletMark";
 import { Button } from "../ui/Button";
 import { ThemeToggle } from "./ThemeToggle";
 import styles from "./Navbar.module.css";
@@ -71,10 +72,10 @@ export function Navbar({ authenticated, superuser, staff, username, path, urls }
     <div className={styles.bar}>
       <div className={styles.inner}>
         <a href={urls.home} className={styles.brand}>
-          <span className={styles.logo} aria-hidden="true">
-            B
+          <BlogletMark className={styles.logo} />
+          <span>
+            Blog<span className={styles.brandAccent}>let</span>
           </span>
-          <span>My Blog</span>
         </a>
 
         <nav aria-label="Main" className={styles.primary}>

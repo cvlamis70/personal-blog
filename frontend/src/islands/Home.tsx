@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, NotebookPen, PenLine } from "lucide-react";
+import { BlogletMark } from "../components/ui/BlogletMark";
 import { Button } from "../components/ui/Button";
 import styles from "./Home.module.css";
 
@@ -6,7 +7,6 @@ export interface HomeProps {
   authenticated: boolean;
   regularUser: boolean;
   username: string;
-  imageSrc: string;
   urls: {
     posts: string;
     createPost: string;
@@ -17,7 +17,7 @@ export interface HomeProps {
   };
 }
 
-export function Home({ authenticated, regularUser, username, imageSrc, urls }: HomeProps) {
+export function Home({ authenticated, regularUser, username, urls }: HomeProps) {
   const features = [
     { icon: <PenLine />, title: "Write", body: "Publish your thoughts in a clean, distraction-free editor." },
     { icon: <BookOpen />, title: "Read", body: "Browse every post from the community, newest first." },
@@ -67,7 +67,10 @@ export function Home({ authenticated, regularUser, username, imageSrc, urls }: H
           </div>
         </div>
         <div className={styles.art}>
-          <img src={imageSrc} alt="My Blog illustration" width={360} height={360} />
+          <BlogletMark className={styles.mark} size={160} />
+          <p className={styles.wordmark}>
+            Blog<span>let</span>
+          </p>
         </div>
       </section>
 

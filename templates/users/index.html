@@ -8,7 +8,6 @@
      data-authenticated="{{ user.is_authenticated|yesno:'1,0' }}"
      data-regular-user="{% if user.is_authenticated and not user.is_superuser and not user.is_staff %}1{% else %}0{% endif %}"
      data-username="{{ user.username }}"
-     data-image-src="{% static 'assets/MY_BLOG.png' %}"
      data-posts-url="{% url 'posts' %}"
      data-create-post-url="{% url 'create-post' %}"
      data-register-url="{% url 'register' %}"
@@ -17,7 +16,7 @@
      data-admin-url="{% url 'admin:index' %}">
     <div class="fallback">
         <h1>Welcome to the blog</h1>
-        <img src="{% static 'assets/MY_BLOG.png' %}" alt="My Blog illustration" width="300" height="300">
+        <img src="{% static 'assets/bloglet-logo.svg' %}" alt="Bloglet logo" width="160" height="160">
     </div>
 </div>
 {% endblock %}

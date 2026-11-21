@@ -193,10 +193,10 @@ Admin accounts are created by hand (`createsuperuser`, the Docker start-up, or `
 ### Likes and comments
 
 - **Likes:** any logged-in user can like any post, their own included, once per post. Liking again removes the like. The database enforces one like per user per post (`unique_like_per_user`).
-- **Comments:** any logged-in user can comment on any post (1–1000 characters). A comment can be deleted by its author or by the owner of the post it's on.
+- **Comments:** any logged-in user can comment on any post (1–1000 characters). Only a comment's author can edit it; edited comments are marked *(edited)*. A comment can be deleted by its author or by the owner of the post it's on.
 - Admins can't like or comment (the blog pages are for regular users), but they can moderate both under **Like posts** and **Comment on posts** in `/admin`.
 - Deleting a post or a user also deletes their likes and comments.
-- The tables are `blog_likepost` and `blog_commentonpost` (migration `blog/0013`). After pulling this change, run `python manage.py migrate`. Docker does this on start-up.
+- The tables are `blog_likepost` and `blog_commentonpost` (migrations `blog/0013`–`0015`). After pulling this change, run `python manage.py migrate`. Docker does this on start-up.
 
 ### Sign in with Google (optional)
 

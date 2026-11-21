@@ -19,8 +19,13 @@
                     data-creator="{{ post.creator }}"
                     data-created-at="{{ post.created_at|date:'c' }}"
                     data-excerpt="{{ post.content|truncatechars:220 }}"
-                    data-url="{% url 'post' post.id %}">
+                    data-url="{% url 'post' post.id %}"
+                    data-like-count="{{ post.likes_count }}"
+                    data-comment-count="{{ post.comments_count }}"
+                    data-liked="{{ post.liked_by_user|yesno:'1,0' }}">
                     <a href="{% url 'post' post.id %}">{{ post.title }} ({{ post.creator }})</a>
+                    · {{ post.likes_count }} like{{ post.likes_count|pluralize }}
+                    · {{ post.comments_count }} comment{{ post.comments_count|pluralize }}
                 </li>
             {% empty %}
                 <li>No posts yet.</li>

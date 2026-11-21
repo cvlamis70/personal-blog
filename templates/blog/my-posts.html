@@ -19,10 +19,14 @@
                      data-excerpt="{{ post.content|truncatechars:220 }}"
                      data-url="{% url 'post' post.id %}"
                      data-edit-url="{% url 'edit-post' post.id %}"
-                     data-delete-url="{% url 'delete-post' post.id %}">
+                     data-delete-url="{% url 'delete-post' post.id %}"
+                     data-like-count="{{ post.likes_count }}"
+                     data-comment-count="{{ post.comments_count }}"
+                     data-liked="{{ post.liked_by_user|yesno:'1,0' }}">
                 <h2>{{ post.title }}</h2>
                 <p class="content">{{ post.content }}</p>
                 <p>created by: {{ post.creator }} · created at: {{ post.created_at }}</p>
+                <p>{{ post.likes_count }} like{{ post.likes_count|pluralize }} · {{ post.comments_count }} comment{{ post.comments_count|pluralize }}</p>
                 <a href="{% url 'edit-post' post.id %}">Edit</a> | <a href="{% url 'delete-post' post.id %}">Delete</a>
             </article>
         {% empty %}

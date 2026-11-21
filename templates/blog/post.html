@@ -10,13 +10,57 @@
      data-is-owner="{% if post.creator == user.username %}1{% else %}0{% endif %}"
      data-back-url="{% url 'posts' %}"
      data-edit-url="{% url 'edit-post' post.id %}"
-     data-delete-url="{% url 'delete-post' post.id %}">
+     data-delete-url="{% url 'delete-post' post.id %}"
+     data-like-url="{% url 'toggle-like-post' post.id %}"
+     data-liked="{{ liked_by_user|yesno:'1,0' }}"
+     data-like-count="{{ likes_count }}"
+     data-comment-url="{% url 'add-comment' post.id %}"
+     data-comment-max-length="{{ comment_max_length }}">
     <div class="fallback">
         <a href="{% url 'posts' %}">&larr; Back</a>
         <h1>{{ post.title }}</h1>
         <div class="content" data-content>{{ post.content }}</div>
         <p>created by: {{ post.creator }}</p>
         <p>created at: {{ post.created_at }}</p>
+
+        <form method="POST" action="{% url 'toggle-like-post' post.id %}">
+            {% csrf_token %}
+            <button type="submit">{% if liked_by_user %}Unlike{% else %}Like{% endif %}</button>
+            <span>{{ likes_count }} like{{ likes_count|pluralize }}</span>
+        </form>
+
+        <section id="comments">
+            <h2>Comments ({{ comments|length }})</h2>
+            <ul>
+                {% for comment in comments %}
+                    <li data-comment
+                        data-id="{{ comment.id }}"
+                        data-author="{{ comment.author.username }}"
+                        data-created-at="{{ comment.created_at|date:'c' }}"
+                        data-can-delete="{% if comment.author == user or post.creator == user.username %}1{% else %}0{% endif %}"
+                        data-delete-url="{% url 'delete-comment' post.id comment.id %}">
+                        <p><strong>{{ comment.author.username }}</strong> · {{ comment.created_at }}</p>
+                        {# the text lives in the element, not an attribute, so line breaks survive #}
+                        <p data-comment-content>{{ comment.content|linebreaksbr }}</p>
+                        {% if comment.author == user or post.creator == user.username %}
+                            <form method="POST" action="{% url 'delete-comment' post.id comment.id %}">
+                                {% csrf_token %}
+                                <button type="submit">Delete comment</button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% empty %}
+                    <li>No comments yet.</li>
+                {% endfor %}
+            </ul>
+
+            <form method="POST" action="{% url 'add-comment' post.id %}">
+                {% csrf_token %}
+                <label for="{{ comment_form.content.id_for_label }}">Add a comment</label>
+                {{ comment_form.content }}
+                <button type="submit">Post comment</button>
+            </form>
+        </section>
     </div>
 </div>
 {% endblock %}

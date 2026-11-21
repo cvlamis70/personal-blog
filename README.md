@@ -1,6 +1,6 @@
 # Bloglet
 
-A personal blog web application. Users can register (confirming their email address), log in with a password or with Google, write, edit and delete their own posts, and read posts from everyone else.
+A personal blog web application. Users can register (confirming their email address), log in with a password or with Google, write, edit and delete their own posts, read posts from everyone else, and like and comment on any post.
 
 - **Backend:** Django 5 (Python), PostgreSQL, WhiteNoise for static files, django-allauth for optional Google sign-in
 - **Front-end:** React 19 + TypeScript, built with Vite
@@ -189,6 +189,14 @@ Details:
 Usernames containing **"admin"** can't be chosen when registering or when picking a username during a Google sign-up, so nobody can pose as the site's administrator. Disguised versions are caught too: any upper/lower case, separators (`ad.min`, `a_d_m_i_n`), digits and symbols (`4dm1n`, `@dmin`, `adm!n`), repeated letters (`aaddmmiinn`), accents, full-width and Cyrillic look-alikes. Ordinary words that contain the letters "admin" are blocked as well (e.g. `badminton`), while names like `admiral` or `domain` are fine.
 
 Admin accounts are created by hand (`createsuperuser`, the Docker start-up, or `/admin`), which don't apply this rule, so an admin can still be called `admin`. The rule lives in `users/usernames.py`.
+
+### Likes and comments
+
+- **Likes:** any logged-in user can like any post, their own included, once per post. Liking again removes the like. The database enforces one like per user per post (`unique_like_per_user`).
+- **Comments:** any logged-in user can comment on any post (1–1000 characters). A comment can be deleted by its author or by the owner of the post it's on.
+- Admins can't like or comment (the blog pages are for regular users), but they can moderate both under **Like posts** and **Comment on posts** in `/admin`.
+- Deleting a post or a user also deletes their likes and comments.
+- The tables are `blog_likepost` and `blog_commentonpost` (migration `blog/0013`). After pulling this change, run `python manage.py migrate`. Docker does this on start-up.
 
 ### Sign in with Google (optional)
 
@@ -414,6 +422,7 @@ The tests use your configured PostgreSQL database server (Django creates and des
 | No "Continue with Google" button | `GOOGLE_CLIENT_ID` or `GOOGLE_CLIENT_SECRET` is missing from `.env`, or the server wasn't restarted after adding them. |
 | "Google sign-in failed" page | The client secret is wrong, the sign-in took too long, or the page was opened twice. Check both `GOOGLE_*` values and try again. |
 | `relation "socialaccount_socialaccount" does not exist` | Run `python manage.py migrate` (allauth's tables are missing). |
+| `relation "blog_likepost" does not exist` / `"blog_commentonpost" does not exist` | Run `python manage.py migrate` (the likes and comments tables are missing). |
 | Registering says *We couldn't send the confirmation email* | Email isn't set up. Configure Gmail ([Enabling emails](#enabling-emails)) or, for development, set `EMAIL_BACKEND` to the console backend ([Developing without Gmail](#developing-without-gmail)). |
 | Can't log in right after registering | The account isn't confirmed yet. Open the link in the email (check spam), or use *Resend the confirmation email* on the login page. With the console backend, the link is in the server terminal. |
 | The confirmation link says *This link doesn't work* | It was already used, is older than 3 days, or `SECRET_KEY` changed. If you already confirmed, just log in; otherwise request a new link. |

@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from blog.models import CommentOnPost, Post
+from blog.models import CommentOnPost, LikePost, Post
 
 PASSWORD = 'testpassword'
 
@@ -150,3 +150,29 @@ class CommentTests(TestCase):
     def test_str(self):
         comment = self.make_comment()
         self.assertEqual(str(comment), f'commenter commented on {self.post.id}')
+
+
+class DeletePostCascadeTests(TestCase):
+    """Deleting a post through the "Delete post" view removes its likes and comments, and nothing else."""
+
+    def test_deleting_post_removes_its_likes_and_comments_only(self):
+        owner = User.objects.create_user(username='owner', password=PASSWORD)
+        reader = User.objects.create_user(username='reader', password=PASSWORD)
+        doomed = Post.objects.create(title='Doomed', content='x', creator='owner')
+        kept = Post.objects.create(title='Kept', content='x', creator='owner')
+        for post in (doomed, kept):
+            LikePost.objects.create(post=post, user=owner)
+            LikePost.objects.create(post=post, user=reader)
+            CommentOnPost.objects.create(post=post, author=reader, content='hi')
+            CommentOnPost.objects.create(post=post, author=owner, content='thanks')
+
+        self.client.login(username='owner', password=PASSWORD)
+        self.client.post(reverse('delete-post', args=[doomed.id]))
+
+        self.assertFalse(Post.objects.filter(pk=doomed.pk).exists())
+        self.assertFalse(LikePost.objects.filter(post_id=doomed.pk).exists())
+        self.assertFalse(CommentOnPost.objects.filter(post_id=doomed.pk).exists())
+        # the other post and both users are untouched
+        self.assertEqual(kept.likes.count(), 2)
+        self.assertEqual(kept.comments.count(), 2)
+        self.assertEqual(User.objects.count(), 2)

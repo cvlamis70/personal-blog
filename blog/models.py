@@ -26,8 +26,8 @@ class LikePost(models.Model):
             models.UniqueConstraint(fields=['post', 'user'], name='unique_like_per_user')
         ]
 
-        def __str__(self):
-            return f"{self.user} likes {self.post.id}"
+    def __str__(self):
+        return f"{self.user} likes {self.post_id}"
 
 
 class CommentOnPost(models.Model):
@@ -43,7 +43,7 @@ class CommentOnPost(models.Model):
         ordering = ['created_at']
         indexes = [models.Index(fields=['post', 'created_at'])]
 
-        def __str__(self):
-            return f"{self.author} commented on {self.post.id}"
+    def __str__(self):
+        return f"{self.author} commented on {self.post_id}"
 
     

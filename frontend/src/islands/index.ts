@@ -222,6 +222,8 @@ export const islands: Record<string, Island> = {
       commentMaxLength: parseCount(el.dataset.commentMaxLength) || 1000,
       // blog.views.add_comment, after a rejected comment: shown under the comment box
       commentErrors: claimMessages((m) => m.text.startsWith("Your comment must be between")),
+      // blog.views.edit_comment, after a rejected edit: shown in that comment's editor
+      editCommentErrors: claimMessages((m) => m.text.startsWith("Your edited comment must be between")),
       urls: {
         back: str(el, "backUrl"),
         edit: str(el, "editUrl"),

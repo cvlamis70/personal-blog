@@ -86,12 +86,25 @@
 }
 
 .actions {
-  margin-left: auto;
+  display: flex;
+  gap: var(--space-1);
+  /* pull the ghost buttons' padding back so they line up with the text */
+  margin: -0.4rem -0.4rem -0.4rem auto;
 }
 
-/* pull the ghost button's padding back so it lines up with the text */
-.actions button {
-  margin: -0.4rem -0.4rem -0.4rem 0;
+.edited {
+  color: var(--text-subtle);
+  font-style: italic;
+}
+
+.editForm {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.editForm textarea {
+  min-height: 5rem;
+  resize: vertical;
 }
 
 .content {

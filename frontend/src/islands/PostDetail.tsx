@@ -21,6 +21,7 @@ export interface PostDetailProps {
   comments: PostComment[];
   commentMaxLength: number;
   commentErrors: string[];
+  editCommentErrors: string[];
   urls: { back: string; edit: string; delete: string; like: string; comment: string };
 }
 
@@ -37,6 +38,7 @@ export function PostDetail({
   comments,
   commentMaxLength,
   commentErrors,
+  editCommentErrors,
   urls,
 }: PostDetailProps) {
   return (
@@ -79,6 +81,7 @@ export function PostDetail({
         csrf={csrf}
         maxLength={commentMaxLength}
         errors={commentErrors}
+        editErrors={editCommentErrors}
       />
     </article>
   );

@@ -39,10 +39,22 @@
                         data-author="{{ comment.author.username }}"
                         data-created-at="{{ comment.created_at|date:'c' }}"
                         data-can-delete="{% if comment.author == user or post.creator == user.username %}1{% else %}0{% endif %}"
-                        data-delete-url="{% url 'delete-comment' post.id comment.id %}">
-                        <p><strong>{{ comment.author.username }}</strong> · {{ comment.created_at }}</p>
+                        data-delete-url="{% url 'delete-comment' post.id comment.id %}"
+                        data-can-edit="{% if comment.author == user %}1{% else %}0{% endif %}"
+                        data-edit-url="{% url 'edit-comment' post.id comment.id %}"
+                        data-edited="{{ comment.edited|yesno:'1,0' }}"
+                        data-updated-at="{{ comment.updated_at|date:'c' }}">
+                        <p><strong>{{ comment.author.username }}</strong> · {{ comment.created_at }}{% if comment.edited %} (edited){% endif %}</p>
                         {# the text lives in the element, not an attribute, so line breaks survive #}
                         <p class="content" data-comment-content>{{ comment.content }}</p>
+                        {% if comment.author == user %}
+                            {# only the author can edit; the post owner can only delete #}
+                            <form method="POST" action="{% url 'edit-comment' post.id comment.id %}">
+                                {% csrf_token %}
+                                <textarea name="content" maxlength="{{ comment_max_length }}" required aria-label="Edit your comment">{{ comment.content }}</textarea>
+                                <button type="submit">Save changes</button>
+                            </form>
+                        {% endif %}
                         {% if comment.author == user or post.creator == user.username %}
                             <form method="POST" action="{% url 'delete-comment' post.id comment.id %}">
                                 {% csrf_token %}

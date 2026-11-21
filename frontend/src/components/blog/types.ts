@@ -24,6 +24,12 @@ export interface PostComment {
   content: string;
   canDelete: boolean;
   deleteUrl: string;
+  /** Only the author can edit (the post owner can only delete). */
+  canEdit: boolean;
+  editUrl: string;
+  edited: boolean;
+  /** ISO 8601, the last edit. */
+  updatedAt: string;
 }
 
 const count = (value: string | undefined) => Math.max(0, Number.parseInt(value ?? "", 10) || 0);
@@ -53,6 +59,10 @@ export function readComments(el: HTMLElement): PostComment[] {
     content: node.querySelector("[data-comment-content]")?.textContent ?? "",
     canDelete: node.dataset.canDelete === "1",
     deleteUrl: node.dataset.deleteUrl ?? "",
+    canEdit: node.dataset.canEdit === "1",
+    editUrl: node.dataset.editUrl ?? "",
+    edited: node.dataset.edited === "1",
+    updatedAt: node.dataset.updatedAt ?? "",
   }));
 }
 

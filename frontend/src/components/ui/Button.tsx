@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from "react";
 import { cx } from "../../lib/cx";
 import styles from "./Button.module.css";
 
@@ -15,7 +15,9 @@ interface CommonProps {
   children?: ReactNode;
 }
 
-export type ButtonAsButton = CommonProps & ButtonHTMLAttributes<HTMLButtonElement> & { href?: undefined };
+// React 19 passes `ref` as an ordinary prop, so it reaches the <button> through `rest`
+export type ButtonAsButton = CommonProps &
+  ButtonHTMLAttributes<HTMLButtonElement> & { href?: undefined; ref?: Ref<HTMLButtonElement> };
 export type ButtonAsLink = CommonProps & AnchorHTMLAttributes<HTMLAnchorElement> & { href: string };
 
 /** A button, or a link styled as a button when `href` is given. */

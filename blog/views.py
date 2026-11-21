@@ -182,7 +182,7 @@ def edit_comment(request, post_id, comment_id):
         form.save()
         messages.info(request, 'Comment updated successfully!')
     else:
-        messages.info(request, f'Your comment must be between 1 and {CommentOnPost.MAX_COMMENT_LENGTH} characters.')
+        messages.info(request, f'Your edited comment must be between 1 and {CommentOnPost.MAX_COMMENT_LENGTH} characters.')
 
     return redirect(post_comments_url)
 

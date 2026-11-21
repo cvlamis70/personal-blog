@@ -167,6 +167,29 @@ def add_comment(request, id):
 @login_required(login_url='login')
 @users_only
 @require_POST
+def edit_comment(request, post_id, comment_id):
+    # get the comment object
+    comment = get_object_or_404(CommentOnPost.objects.select_related('post'), pk=comment_id, post_id=post_id)
+    # go back to the post's comments, whoever edited it
+    post_comments_url = f"{reverse('post', args=[post_id])}#comments"
+    # check whether the comment belongs to the user
+    if comment.author != request.user:
+        messages.info(request, 'You do not have permission to edit this comment!')
+        return redirect(post_comments_url)
+    # process the edit form
+    form = CommentForm(request.POST, instance=comment)
+    if form.is_valid():
+        form.save()
+        messages.info(request, 'Comment updated successfully!')
+    else:
+        messages.info(request, f'Your comment must be between 1 and {CommentOnPost.MAX_COMMENT_LENGTH} characters.')
+
+    return redirect(post_comments_url)
+
+
+@login_required(login_url='login')
+@users_only
+@require_POST
 def delete_comment(request, post_id, comment_id):
     comment = get_object_or_404(CommentOnPost.objects.select_related('post'), pk=comment_id, post_id=post_id)
     # go back to the post's comments, whoever deleted it

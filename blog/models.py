@@ -37,6 +37,7 @@ class CommentOnPost(models.Model):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='comments')
     content = models.TextField(max_length=MAX_COMMENT_LENGTH)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         # constraints - oldest comment appears first
@@ -46,4 +47,6 @@ class CommentOnPost(models.Model):
     def __str__(self):
         return f"{self.author} commented on {self.post_id}"
 
-    
+    @property
+    def edited(self):
+        return (self.updated_at - self.created_at).total_seconds() > 1

@@ -15,11 +15,14 @@ export interface PostListProps {
   urls: { all: string; mine: string; create: string };
 }
 
-type Sort = "newest" | "oldest" | "title";
+type Sort = "newest" | "oldest" | "title" | "liked";
 
 export function sortPosts(posts: PostSummary[], sort: Sort): PostSummary[] {
   const sorted = [...posts];
   if (sort === "title") sorted.sort((a, b) => a.title.localeCompare(b.title));
+  // most liked first; ties go to the newer post
+  else if (sort === "liked")
+    sorted.sort((a, b) => b.likeCount - a.likeCount || timestamp(b.createdAt) - timestamp(a.createdAt));
   else sorted.sort((a, b) => (timestamp(b.createdAt) - timestamp(a.createdAt)) * (sort === "newest" ? 1 : -1));
   return sorted;
 }
@@ -69,6 +72,7 @@ export function PostList({ posts, currentUser, urls }: PostListProps) {
               <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
                 <option value="newest">Newest first</option>
                 <option value="oldest">Oldest first</option>
+                <option value="liked">Most liked</option>
                 <option value="title">Title A–Z</option>
               </select>
             </label>

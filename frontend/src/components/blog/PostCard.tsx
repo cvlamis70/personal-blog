@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { Heart, MessageCircle } from "lucide-react";
+import { cx } from "../../lib/cx";
+import { plural } from "../../lib/format";
 import { PostMeta } from "./PostMeta";
 import type { PostSummary } from "./types";
 import styles from "./PostCard.module.css";
@@ -24,6 +27,19 @@ export function PostCard({ post, badge, actions }: PostCardProps) {
         </a>
       </h2>
       {post.excerpt && <p className={styles.excerpt}>{post.excerpt}</p>}
+      <p
+        className={styles.stats}
+        aria-label={`${plural(post.likeCount, "like")}${post.liked ? " (including yours)" : ""}, ${plural(post.commentCount, "comment")}`}
+      >
+        <span className={cx(styles.stat, post.liked && styles.liked)} title={post.liked ? "You liked this" : undefined}>
+          <Heart aria-hidden="true" />
+          {post.likeCount}
+        </span>
+        <span className={styles.stat}>
+          <MessageCircle aria-hidden="true" />
+          {post.commentCount}
+        </span>
+      </p>
       {actions && <div className={styles.actions}>{actions}</div>}
     </article>
   );

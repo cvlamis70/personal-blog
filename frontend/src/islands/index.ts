@@ -5,7 +5,7 @@
  */
 import { FlashMessages } from "../components/layout/FlashMessages";
 import { Navbar } from "../components/layout/Navbar";
-import { toPostSummary } from "../components/blog/types";
+import { parseCount, readComments, toPostSummary } from "../components/blog/types";
 import { csrf, errorsFor, fieldValue, flag, records, str, text, texts } from "../lib/dom";
 import { island, type Island } from "../lib/island";
 import { claimMessages, unclaimedMessages } from "../lib/messages";
@@ -204,15 +204,33 @@ export const islands: Record<string, Island> = {
   })),
 
   // blog/post.html
-  PostDetail: island(PostDetail, (el) => ({
-    title: str(el, "title"),
-    // read from the element so line breaks in the post survive
-    content: el.querySelector("[data-content]")?.textContent ?? "",
-    creator: str(el, "creator"),
-    createdAt: str(el, "createdAt"),
-    isOwner: flag(el, "isOwner"),
-    urls: { back: str(el, "backUrl"), edit: str(el, "editUrl"), delete: str(el, "deleteUrl") },
-  })),
+  PostDetail: island(PostDetail, (el) => {
+    // blog.views.toggle_like_post's messages: the heart already shows it, so no toast
+    claimMessages((m) => m.text === "You liked the post!" || m.text === "You unliked the post!");
+    return {
+      title: str(el, "title"),
+      // read from the element so line breaks in the post survive
+      content: el.querySelector("[data-content]")?.textContent ?? "",
+      creator: str(el, "creator"),
+      currentUser: str(el, "currentUser"),
+      createdAt: str(el, "createdAt"),
+      isOwner: flag(el, "isOwner"),
+      csrf: csrf(el),
+      liked: flag(el, "liked"),
+      likeCount: parseCount(el.dataset.likeCount),
+      comments: readComments(el),
+      commentMaxLength: parseCount(el.dataset.commentMaxLength) || 1000,
+      // blog.views.add_comment, after a rejected comment: shown under the comment box
+      commentErrors: claimMessages((m) => m.text.startsWith("Your comment must be between")),
+      urls: {
+        back: str(el, "backUrl"),
+        edit: str(el, "editUrl"),
+        delete: str(el, "deleteUrl"),
+        like: str(el, "likeUrl"),
+        comment: str(el, "commentUrl"),
+      },
+    };
+  }),
 
   // blog/create-post.html, blog/edit-post.html
   PostForm: island(PostForm, (el) => ({

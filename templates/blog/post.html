@@ -6,6 +6,7 @@
 <div data-component="PostDetail"
      data-title="{{ post.title }}"
      data-creator="{{ post.creator }}"
+     data-current-user="{{ user.username }}"
      data-created-at="{{ post.created_at|date:'c' }}"
      data-is-owner="{% if post.creator == user.username %}1{% else %}0{% endif %}"
      data-back-url="{% url 'posts' %}"
@@ -41,7 +42,7 @@
                         data-delete-url="{% url 'delete-comment' post.id comment.id %}">
                         <p><strong>{{ comment.author.username }}</strong> · {{ comment.created_at }}</p>
                         {# the text lives in the element, not an attribute, so line breaks survive #}
-                        <p data-comment-content>{{ comment.content|linebreaksbr }}</p>
+                        <p class="content" data-comment-content>{{ comment.content }}</p>
                         {% if comment.author == user or post.creator == user.username %}
                             <form method="POST" action="{% url 'delete-comment' post.id comment.id %}">
                                 {% csrf_token %}

@@ -7,6 +7,31 @@ on:
     branches: [ "main" ]
 
 jobs:
+  # The built front-end in static/frontend is committed (Vercel serves it as-is),
+  # so check it was rebuilt after the last change to frontend/.
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+        cache: npm
+        cache-dependency-path: frontend/package-lock.json
+    - name: Build the front-end
+      working-directory: frontend
+      run: |
+        npm ci
+        npm run build
+    - name: Check the committed bundle is up to date
+      run: |
+        changes="$(git status --porcelain -- static/frontend)"
+        if [ -n "$changes" ]; then
+          echo "$changes"
+          echo "::error::static/frontend is out of date. Run 'npm run build' in frontend/ and commit the result."
+          exit 1
+        fi
+
   build:
     runs-on: ubuntu-latest
     services:

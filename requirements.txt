@@ -1,6 +1,7 @@
 Django
 python-dotenv
-psycopg2
+psycopg2-binary
+dj-database-url
 Pillow
 django-password-validators
 Whitenoise

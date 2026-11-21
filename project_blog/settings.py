@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 
 from pathlib import Path
 import os
+import dj_database_url
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -34,6 +35,29 @@ ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv('ALLOWED_HOSTS', 'localhost, 127.0.0.1').split(',') if host.strip()
 ]
+
+# Extra trusted origins for CSRF, e.g. "https://www.example.com" (comma-separated).
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',') if origin.strip()
+]
+
+# Running on Vercel (it sets VERCEL=1). Vercel also tells us the deployment's
+# own domains, so they're allowed automatically: the production domain
+# (e.g. bloglet.vercel.app), this deployment's unique URL and its branch URL.
+ON_VERCEL = os.getenv('VERCEL') == '1'
+if ON_VERCEL:
+    for name in ('VERCEL_PROJECT_PRODUCTION_URL', 'VERCEL_URL', 'VERCEL_BRANCH_URL'):
+        host = os.getenv(name, '').strip()
+        if host and host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(host)
+            CSRF_TRUSTED_ORIGINS.append(f'https://{host}')
+
+    # Vercel serves only over HTTPS and forwards the original scheme in this header.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # Application definition
@@ -93,19 +117,27 @@ WSGI_APPLICATION = 'project_blog.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DB_NAME'),
-        'USER': os.getenv('DB_USER'),
-        'PASSWORD': os.getenv('DB_PASSWORD'),
-        # 'HOST': 'host.docker.internal',
-        # 'HOST': 'db',
-        # 'HOST': 'db',
-        'HOST': os.getenv('DB_HOST'),
-        'PORT': '5432',
+# A single DATABASE_URL (what Vercel's Neon/Supabase integrations provide) wins;
+# otherwise the separate DB_* variables are used, as with Docker and local runs.
+if os.getenv('DATABASE_URL'):
+    DATABASES = {
+        'default': dj_database_url.config(
+            # serverless: don't keep connections open between requests
+            conn_max_age=0,
+            ssl_require=os.getenv('DATABASE_SSL_REQUIRE', '1') == '1',
+        )
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.getenv('DB_NAME'),
+            'USER': os.getenv('DB_USER'),
+            'PASSWORD': os.getenv('DB_PASSWORD'),
+            'HOST': os.getenv('DB_HOST'),
+            'PORT': '5432',
+        }
+    }
 
 
 # Password validation
@@ -212,4 +244,4 @@ SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = False
 ACCOUNT_ADAPTER = 'users.adapters.AccountAdapter'
 SOCIALACCOUNT_ADAPTER = 'users.adapters.SocialAccountAdapter'
 # set to "https" in production so the callback URL sent to Google is https://
-ACCOUNT_DEFAULT_HTTP_PROTOCOL = os.getenv('ACCOUNT_DEFAULT_HTTP_PROTOCOL', 'http')
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = os.getenv('ACCOUNT_DEFAULT_HTTP_PROTOCOL', 'https' if ON_VERCEL else 'http')

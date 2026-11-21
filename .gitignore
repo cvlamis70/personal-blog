@@ -2,6 +2,12 @@
 db.sqlite3
 venv/
 frontend/node_modules
-static/frontend
+# The built front-end (static/frontend) IS committed: Vercel serves it as-is.
+# Source maps are not.
+static/frontend/*.map
+# output of collectstatic
+static/admin
 __pycache__/
 **/__pycache__
+.env.local
+.vercel

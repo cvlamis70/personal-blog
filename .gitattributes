@@ -1,2 +1,7 @@
 * text=auto
 *.sh text eol=lf
+# Front-end sources always use LF, on Windows too: the build hashes file
+# contents into CSS class names, so CRLF checkouts would build a different
+# bundle than CI and Vercel (Linux).
+frontend/** text eol=lf
+static/frontend/** text eol=lf

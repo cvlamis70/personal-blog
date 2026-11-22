@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Privacy policy{% endblock %}
+
+{% block content %}
+<article class="prose">
+    <h1>Privacy policy</h1>
+    <p class="prose-meta">Last updated: {{ last_updated }}</p>
+
+    <p>
+        Bloglet is a small community blog run by one person as a personal project.
+        This page explains what information Bloglet keeps about you, why, and what you can do about it.
+        If you have any questions, email <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.
+    </p>
+
+    <h2>What we collect</h2>
+    <h3>When you create an account</h3>
+    <ul>
+        <li>Your <strong>username</strong> and <strong>email address</strong>.</li>
+        <li>Your <strong>password</strong>, stored only as a secure hash. Nobody, including us, can read it.</li>
+        <li>When you joined, when you last logged in, and whether you've confirmed your email address.</li>
+    </ul>
+
+    <h3>When you sign in with Google</h3>
+    <p>
+        If you choose <em>Continue with Google</em>, Google shares your <strong>name</strong>, <strong>email address</strong>,
+        <strong>profile picture link</strong> and a <strong>Google account ID</strong> with Bloglet.
+        We use them to create and sign in to your account. We only ask Google for this basic profile information
+        (the <code>openid</code>, <code>profile</code> and <code>email</code> permissions). We can't see your Google password,
+        emails, contacts or anything else in your Google account.
+    </p>
+
+    <h3>What you write</h3>
+    <p>
+        Your <strong>posts</strong>, <strong>comments</strong> and <strong>likes</strong>, with the date they were made.
+        Posts and comments are shown to other signed-in Bloglet users together with your username,
+        so don't put anything in them that you want to keep private.
+    </p>
+
+    <h3>Cookies and browser storage</h3>
+    <ul>
+        <li>A <strong>session cookie</strong> that keeps you signed in, and a <strong>security cookie</strong> (CSRF) that protects forms. Both are needed for the site to work.</li>
+        <li>Your <strong>light or dark theme</strong> choice, saved in your own browser only.</li>
+    </ul>
+    <p>Bloglet has <strong>no advertising, no analytics and no tracking cookies</strong>.</p>
+
+    <h2>How we use it</h2>
+    <ul>
+        <li>To run your account: sign you in, show your posts and comments, and let you edit or delete them.</li>
+        <li>To send you account emails: confirming your email address and resetting your password. We don't send newsletters or marketing.</li>
+        <li>To keep the site secure and working.</li>
+    </ul>
+    <p>We <strong>never sell</strong> your information or share it with anyone for advertising.</p>
+
+    <h2>Services that help run Bloglet</h2>
+    <p>These companies process data on Bloglet's behalf, only to provide their service:</p>
+    <ul>
+        <li><strong>Vercel</strong>: hosts the website. Like any web host, it may briefly log technical details of visits, such as IP addresses.</li>
+        <li><strong>Neon</strong>: stores the database (your account, posts, comments and likes).</li>
+        <li><strong>Google</strong>: Google sign-in, if you use it, and Gmail, which sends the account emails.</li>
+    </ul>
+
+    <h2>How long we keep it</h2>
+    <ul>
+        <li>Your account and content are kept until you ask us to delete them.</li>
+        <li>Registrations that are never confirmed are deleted automatically after the confirmation link expires (3 days).</li>
+        <li>Posts and comments you delete are removed straight away.</li>
+    </ul>
+
+    <h2>Your rights</h2>
+    <p>
+        You can see your details on your Account page, change your password there, and edit or delete your posts and comments at any time.
+        You can also ask us to send you a copy of your data, correct it, or delete your account and everything in it.
+        Email <a href="mailto:{{ contact_email }}">{{ contact_email }}</a> from the address on your account, and we'll reply within 30 days.
+    </p>
+    <p>
+        If you signed in with Google, you can also remove Bloglet's access at any time in your
+        <a href="https://myaccount.google.com/connections" rel="noopener">Google account settings</a>.
+    </p>
+    <p>
+        If you live in the EU or UK, data protection law (GDPR) gives you these rights, and you can also complain
+        to your local data protection authority.
+    </p>
+
+    <h2>Children</h2>
+    <p>Bloglet isn't meant for children under 16. If you think a child has created an account, email us and we'll delete it.</p>
+
+    <h2>Changes to this policy</h2>
+    <p>If this policy changes, we'll update this page and the date at the top.</p>
+</article>
+{% endblock %}

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User, auth
 from django.contrib import messages
@@ -27,6 +28,14 @@ def is_valid_email(email):
 
 def index(request):
     return render(request, 'users/index.html')
+
+
+def privacy(request):
+    # Public page (also linked from Google's sign-in consent screen).
+    return render(request, 'users/privacy.html', {
+        'contact_email': settings.PRIVACY_CONTACT_EMAIL,
+        'last_updated': settings.PRIVACY_POLICY_UPDATED,
+    })
 
 
 @unauthorised_users

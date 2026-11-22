@@ -231,3 +231,53 @@ select {
     transition-duration: 1ms !important;
   }
 }
+
+/* ---------- Long-form text pages (privacy policy) ---------- */
+.prose {
+  max-width: var(--width-prose);
+  margin: 0 auto;
+}
+
+.prose h1 {
+  font-size: var(--text-3xl);
+}
+
+.prose h2 {
+  margin-top: var(--space-6);
+  font-size: var(--text-xl);
+}
+
+.prose h3 {
+  margin-top: var(--space-5);
+  font-size: var(--text-lg);
+}
+
+.prose p,
+.prose ul {
+  margin: var(--space-3) 0 0;
+}
+
+.prose ul {
+  padding-left: var(--space-5);
+}
+
+.prose li + li {
+  margin-top: var(--space-1);
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 0.1em 0.35em;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.prose-meta {
+  color: var(--text-subtle);
+  font-size: var(--text-sm);
+}
+
+.site-footer a {
+  color: inherit;
+}

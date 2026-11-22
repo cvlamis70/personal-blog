@@ -46,12 +46,19 @@ CSRF_TRUSTED_ORIGINS = [
 # own domains, so they're allowed automatically: the production domain
 # (e.g. bloglet.vercel.app), this deployment's unique URL and its branch URL.
 ON_VERCEL = os.getenv('VERCEL') == '1'
+# Main domain to redirect every request to; empty = don't redirect.
+CANONICAL_HOST = os.getenv('CANONICAL_HOST', '').strip()
 if ON_VERCEL:
     for name in ('VERCEL_PROJECT_PRODUCTION_URL', 'VERCEL_URL', 'VERCEL_BRANCH_URL'):
         host = os.getenv(name, '').strip()
         if host and host not in ALLOWED_HOSTS:
             ALLOWED_HOSTS.append(host)
             CSRF_TRUSTED_ORIGINS.append(f'https://{host}')
+
+    # Production deployments always answer on one main domain (see
+    # project_blog/middleware.py). Preview deployments keep their own URLs.
+    if os.getenv('VERCEL_ENV') == 'production':
+        CANONICAL_HOST = os.getenv('CANONICAL_HOST') or os.getenv('VERCEL_PROJECT_PRODUCTION_URL', '')
 
     # Vercel serves only over HTTPS and forwards the original scheme in this header.
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
@@ -81,6 +88,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'project_blog.middleware.CanonicalHostMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',

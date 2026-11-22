@@ -407,6 +407,7 @@ When it runs on Vercel (`VERCEL=1`), `project_blog/settings.py` also:
 - allows the deployment's own `*.vercel.app` domains in `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`,
 - redirects to HTTPS and marks the session and CSRF cookies as secure,
 - builds Google sign-in callback URLs with `https://`.
+- on **production** deployments, redirects every other address (such as a deployment's own long `…-<hash>-<user>.vercel.app` URL) to the main production domain, so Google sign-in, login cookies and email links always use the one address registered with Google. Set `CANONICAL_HOST` to choose a different main domain, e.g. a custom one.
 
 ### 1. Create the project
 

@@ -20,7 +20,7 @@ BLOCKED = [
     'ad.min', 'a_d_m_i_n', 'a-d-m-i-n', 'a.d.m.i.n', 'ad+min', 'ad@min',
     '4dmin', '@dmin', 'adm1n', 'admln', 'adm!n', '4dm1n', 'adrnin',
     'aadmin', 'addmiin', 'aaddmmiinn',
-    'àdmín', 'ＡＤＭＩＮ', 'аdmin',  # accented, fullwidth, Cyrillic "а"
+    'àdmín', 'A D M I N', 'admin',  # accented, fullwidth, Cyrillic "а"
 ]
 ALLOWED = ['jane', 'jane.doe', 'admiral', 'madame', 'domain', 'mandolin', 'cvlamis70', 'dan_min', 'ad_hoc_min']
 

@@ -5,11 +5,15 @@ from users.usernames import RESERVED_USERNAME_MESSAGE, is_reserved_username
 
 
 class GoogleSignupForm(SignupForm):
-    """"Choose a username" step of a Google sign-up.
+    """"
+    Choose a username" step of a Google sign-up.
 
     Shown when the username made from the email is taken or reserved
-    (users/adapters.py). The email can't be changed: it's the address Google
-    verified. Usernames are checked by AccountAdapter.clean_username.
+    (users/adapters.py). 
+    
+    The email can't be changed since it is the address Google verified and so the username must be manually 
+    chosen by the user in that case. 
+    Usernames are checked by AccountAdapter.clean_username.
     """
 
     def __init__(self, *args, **kwargs):

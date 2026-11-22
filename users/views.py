@@ -95,10 +95,6 @@ def register(request):
 
 @unauthorised_users  
 def login(request):
-    # if request.user.is_authenticated:
-    #     messages.info(request, 'You are already logged in')
-    #     return redirect('/')
-    
     if request.method == 'POST':
         username = request.POST.get('username')
         password = request.POST.get('password')
@@ -135,19 +131,13 @@ def login(request):
 
 @login_required(login_url='login')
 def logout(request):   
-    # if not request.user.is_authenticated:
-    #     messages.info(request, 'You are not logged in')
-    #     return redirect('login')  
-    
+
     auth.logout(request)
     return redirect('/')
 
 
 @login_required(login_url='login')
 def account(request):
-    # if not request.user.is_authenticated:
-    #     messages.info(request, 'You are not logged in')
-    #     return redirect('login')
     
     return render(request, 'users/account.html', {
         'user': request.user,
@@ -158,9 +148,6 @@ def account(request):
 
 @login_required(login_url='login')
 def change_password(request):
-    # if not request.user.is_authenticated:
-    #     messages.info(request, 'You are not logged in')
-    #     return redirect('login')
 
     # accounts created with "Continue with Google" have no password to change
     if not request.user.has_usable_password():
@@ -210,8 +197,8 @@ def confirm_email_sent(request):
 
 
 def confirm_email(request, uidb64, token):
-    # GET only shows a "Confirm" button; the POST does the work, so email
-    # scanners that open links automatically can't confirm an account.
+    # GET only shows a "Confirm" button
+    # the POST does the work, so email scanners that open links automatically can't confirm an account.
     user = verification.user_from_uidb64(uidb64)
     valid = user is not None and verification.confirmation_tokens.check_token(user, token)
 

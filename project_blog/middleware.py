@@ -9,14 +9,17 @@ class HttpResponsePermanentRedirectKeepMethod(HttpResponseRedirectBase):
 
 
 class CanonicalHostMiddleware:
-    """Send every request to the one main domain (settings.CANONICAL_HOST).
+    """
+    Send every request to the one main domain (settings.CANONICAL_HOST).
 
     Each Vercel deployment can also be opened at its own long URL
     (e.g. personal-blog-a1b2c3-user.vercel.app). Anything that builds a full
     URL from the current address (Google sign-in's callback, confirmation and
     password-reset email links) would then use that address, and Google
     rejects callbacks it doesn't know (redirect_uri_mismatch). Login cookies
-    are per-domain too. Redirecting to one domain keeps all of that consistent.
+    are per-domain too. 
+    
+    Redirecting to one domain keeps all of that consistent.
     Does nothing when CANONICAL_HOST is empty (local runs, previews, Docker).
     """
 

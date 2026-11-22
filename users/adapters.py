@@ -1,18 +1,21 @@
-"""django-allauth hooks for "Continue with Google" sign-in.
+"""
+django-allauth hooks for "Continue with Google" sign-in.
 
-Password login and sign-up stay in users.views; allauth is only used for the
+Password login and sign-up stay in users.views and allauth is only used for the
 Google flow (settings.SOCIALACCOUNT_ONLY = True).
 
 Rules
 -----
 1. A Google sign-in whose email already belongs to a blog account is refused.
    The owner logs in with their username and password and links Google from
-   the Account page ("Connect Google account"); after that, Google signs them
-   in. (Registrations that were never confirmed don't count: they're deleted.)
+   the Account page ("Connect Google account"). After that, Google signs them
+   in. (Registrations that were never confirmed don't count since they get deleted.)
+
 2. A Google account can be linked to only one blog user. On a first Google
    sign-up, if the username made from the email is taken, the person is asked
    to choose another one (socialaccount/signup.html).
-3. Admins (superusers and staff) never use Google: they can't sign in with it,
+
+3. Admins (superusers and staff) never use Google and so they cannot sign in with it,
    sign up with it, or link it. They log in with their username and password.
 """
 import re
@@ -68,7 +71,7 @@ class AccountAdapter(DefaultAccountAdapter):
 
     def get_login_redirect_url(self, request):
         # same destination as users.views.login for regular users
-        # (admins never get here: they can't use Google)
+        # admins never get here as they cannot use Google for sign-in or linking.
         if request.user.is_superuser:
             return '/admin/'
         return reverse('posts')
@@ -80,7 +83,8 @@ class AccountAdapter(DefaultAccountAdapter):
 
 class SocialAccountAdapter(DefaultSocialAccountAdapter):
     def authenticate_by_email(self, sociallogin):
-        """Rule 1: never log into an existing account by matching its email.
+        """
+        Rule 1: never log into an existing account by matching its email.
 
         Called when this Google account isn't linked to anyone yet.
         """
@@ -97,7 +101,9 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
         return None
 
     def pre_social_login(self, request, sociallogin):
-        """Rule 3, checked before anyone is logged in or linked."""
+        """
+        Rule 3: checked before anyone is logged in or linked.
+        """
         if sociallogin.state.get('process') == 'connect':
             if is_admin(request.user):
                 refuse(request, ADMIN_CONNECT_MESSAGE, 'account')
@@ -107,8 +113,9 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
             refuse(request, ADMIN_LOGIN_MESSAGE, 'login')
 
     def is_auto_signup_allowed(self, request, sociallogin):
-        """Rule 2: if the username is taken (or reserved, e.g. "admin.team@gmail.com"),
-        ask for another one instead of guessing."""
+        """
+        Rule 2: if the username is taken or reserved then ask for another one instead of guessing.
+        """
         username = user_username(sociallogin.user)
         if (not username or is_reserved_username(username)
                 or User.objects.filter(username__iexact=username).exists()):

@@ -22,8 +22,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('users.urls')),
     path('', include('blog.urls')),
-    # "Continue with Google" (django-allauth). allauth's own login, logout and
-    # connections pages are sent to the blog's pages, so only the Google flow
+    # "Continue with Google" own login, logout and connections pages are sent to the blog's pages, so only the Google flow
     # (/accounts/google/login/ and its callback) is served by allauth.
     path('accounts/login/', RedirectView.as_view(pattern_name='login', query_string=True)),
     path('accounts/logout/', RedirectView.as_view(pattern_name='logout')),

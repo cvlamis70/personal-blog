@@ -15,10 +15,6 @@ from django.db.models import Count, Exists, OuterRef
 @login_required(login_url='login')
 @users_only
 def posts(request):
-    # if not request.user.is_authenticated:
-    #     messages.info(request, 'You need to login first!')
-    #     return redirect('login')
-    
     posts = Post.objects.all().annotate(
         likes_count=Count('likes', distinct=True),
         comments_count=Count('comments', distinct=True),
@@ -32,11 +28,6 @@ def posts(request):
 @login_required(login_url='login')
 @users_only
 def post(request, id):
-#     if not request.user.is_authenticated:
-#         messages.info(request, 'You need to login first!')
-#         return redirect('login')
-
-    #post = Post.objects.get(pk=id)
     post = get_object_or_404(Post, pk=id)
     likes_count = post.likes.count()
     liked_by_user = post.likes.filter(user=request.user).exists()
@@ -51,10 +42,6 @@ def post(request, id):
 @login_required(login_url='login')
 @users_only
 def create_post(request):
-    # if not request.user.is_authenticated:
-    #     messages.info(request, 'You need to login first!')
-    #     return redirect('login')
-    
     if request.method == 'POST':
         title = request.POST.get('title')
         content = request.POST.get('content')
@@ -72,10 +59,6 @@ def create_post(request):
 @login_required(login_url='login')
 @users_only
 def delete_post (request, id):
-    # if not request.user.is_authenticated:
-    #     messages.info(request, 'You need to login first!')
-    #     return redirect('login')
-    
     post = get_object_or_404(Post, pk=id)
     # check whether the post belongs to the user
     if post.creator != request.user.username:
@@ -114,9 +97,6 @@ def edit_post(request, id):
 @login_required(login_url='login')
 @users_only
 def my_posts(request):
-    # if not request.user.is_authenticated:
-    #     messages.info(request, 'You need to login first!')
-    #     return redirect('login')
     posts = Post.objects.filter(creator=request.user.username).annotate(
         likes_count=Count('likes', distinct=True),
         comments_count=Count('comments', distinct=True),

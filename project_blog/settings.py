@@ -21,7 +21,6 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
@@ -42,9 +41,8 @@ CSRF_TRUSTED_ORIGINS = [
     for origin in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',') if origin.strip()
 ]
 
-# Running on Vercel (it sets VERCEL=1). Vercel also tells us the deployment's
-# own domains, so they're allowed automatically: the production domain
-# (e.g. bloglet.vercel.app), this deployment's unique URL and its branch URL.
+# Running on Vercel (it sets VERCEL=1). 
+# In Vercel, the environment variables are set automatically.
 ON_VERCEL = os.getenv('VERCEL') == '1'
 # Main domain to redirect every request to; empty = don't redirect.
 CANONICAL_HOST = os.getenv('CANONICAL_HOST', '').strip()
@@ -55,8 +53,8 @@ if ON_VERCEL:
             ALLOWED_HOSTS.append(host)
             CSRF_TRUSTED_ORIGINS.append(f'https://{host}')
 
-    # Production deployments always answer on one main domain (see
-    # project_blog/middleware.py). Preview deployments keep their own URLs.
+    # Production deployments always answer on one main domain (see project_blog/middleware.py). 
+    # Preview deployments keep their own URLs.
     if os.getenv('VERCEL_ENV') == 'production':
         CANONICAL_HOST = os.getenv('CANONICAL_HOST') or os.getenv('VERCEL_PROJECT_PRODUCTION_URL', '')
 
@@ -203,9 +201,8 @@ PRIVACY_POLICY_UPDATED = '21 November 2026'
 
 
 # EMAIL CONFIGURATION
-# Used for password-reset and account-confirmation emails. For local development
-# without Gmail, set EMAIL_BACKEND='django.core.mail.backends.console.EmailBackend'
-# in .env to print the emails (and their links) in the runserver terminal instead.
+# Used for password-reset and account-confirmation emails. 
+# For local development without Gmail, set EMAIL_BACKEND='django.core.mail.backends.console.EmailBackend'
 EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
 EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
@@ -214,9 +211,8 @@ EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
 
 
-# GOOGLE SIGN-IN (django-allauth)
-# Optional: the "Continue with Google" button only appears when both values are
-# set in .env. See README.md -> "Sign in with Google" for how to get them.
+# GOOGLE SIGN-IN CONFIGURATION
+# It is enabled only if both environment variables are set.
 GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID', '').strip()
 GOOGLE_CLIENT_SECRET = os.getenv('GOOGLE_CLIENT_SECRET', '').strip()
 GOOGLE_LOGIN_ENABLED = bool(GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET)
@@ -241,16 +237,16 @@ SOCIALACCOUNT_PROVIDERS = {
     },
 }
 
-# allauth only does social login; the users app keeps password login and sign-up.
+# allauth only does social login and the users app keeps password login and sign-up.
 SOCIALACCOUNT_ONLY = True
 ACCOUNT_EMAIL_VERIFICATION = 'none'
 SOCIALACCOUNT_AUTO_SIGNUP = True
 # shown only when the username made from the Google email is taken
 SOCIALACCOUNT_FORMS = {'signup': 'users.forms.GoogleSignupForm'}
-# the Google button must be a POST (with CSRF), never a plain link
+# the Google button must be a POST (with CSRF) and never a plain link
 SOCIALACCOUNT_LOGIN_ON_GET = False
-# Never log into an existing account just because the Google email matches it:
-# such sign-ins are refused, and the owner links Google from the Account page.
+# Never log into an existing account just because the Google email matches it
+# the owner must link Google from the Account page.
 # Admins can't use Google at all. See the rules in users/adapters.py.
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = False

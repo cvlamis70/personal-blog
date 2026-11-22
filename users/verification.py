@@ -1,22 +1,23 @@
-"""Email verification: proving that whoever registered an account owns its email.
+"""
+Email verification - proving that whoever registered an account owns its email.
 
 How it works
 ------------
-* ``users.views.register`` creates the account **inactive** (``is_active=False``)
-  together with an *unverified* allauth ``EmailAddress`` row, and emails a
-  confirmation link. Inactive accounts can't log in.
-* The link (``/confirm-email/<uid>/<token>/``) is signed with ``SECRET_KEY``
-  (same mechanism as password-reset links), expires after
-  ``settings.PASSWORD_RESET_TIMEOUT`` (3 days) and stops working once used.
-* Confirming activates the account and marks the email verified. Any other
-  *unconfirmed* accounts that registered the same email are deleted: they were
-  someone else trying to use an address they don't own.
-* Unconfirmed accounts never block anyone: registering (or signing in with
-  Google) with an email held only by unconfirmed accounts is allowed.
-  ``manage.py delete_unconfirmed_users`` removes ones that were never confirmed.
+- users.views.register creates the account (initially inactive)
+  together with an unverified allauth Email Address and emails a
+  confirmation link. Note that Inactive (unverified) accounts can't log in.
 
-Accounts that existed before verification was added (and accounts made with
-``createsuperuser``) stay active; their owners can confirm their email from
+- The link is signed with SECRET_KEY (same mechanism as password-reset links), expires 
+  after a certain amount of time and stops working once used.
+
+- Confirming activates the account and marks the email as verified. Any other
+  unconfirmed accounts that registered the same email are deleted.
+
+- Unconfirmed accounts never block anyone since registering (or signing in with
+  Google) with an email held only by unconfirmed accounts is allowed.
+  manage.py delete_unconfirmed_users removes ones that were never confirmed.
+
+Accounts that existed before verification was added stay active since their owners can confirm their email from
 the Account page.
 """
 from datetime import timedelta
@@ -48,10 +49,13 @@ def is_email_verified(user):
 
 
 def is_unconfirmed(user):
-    """A registration that was never confirmed.
+    """
+    A registration that was never confirmed.
 
     Inactive, never logged in, and with an unverified address recorded by
-    ``register``. This deliberately excludes accounts an admin deactivated,
+    register. 
+    
+    This deliberately excludes accounts an admin deactivated,
     and admins (superusers and staff) are never treated as unconfirmed, so
     they're never deleted or replaced.
     """
@@ -70,9 +74,10 @@ def unconfirmed_users_with_email(email):
 
 
 def email_taken(email):
-    """True if an account that counts (active, or deactivated by an admin) uses this email.
+    """
+    True if an account that counts (active, or deactivated by an admin) uses this email.
 
-    Unconfirmed registrations don't count: their owner never proved the address.
+    Unconfirmed registrations don't count since their owner never proved the address.
     """
     return any(not is_unconfirmed(u) for u in User.objects.filter(email__iexact=email))
 
@@ -87,7 +92,8 @@ def create_unconfirmed_user(username, email, password):
 
 @transaction.atomic
 def confirm_email(user):
-    """Activate the account and mark its email verified.
+    """
+    Activate the account and mark its email verified.
 
     Returns False if another account has already verified this address.
     """
@@ -130,7 +136,8 @@ def delete_stale_unconfirmed_users(older_than=None):
 # ---------- links and emails ----------
 
 class EmailConfirmationTokenGenerator(PasswordResetTokenGenerator):
-    """Like password-reset tokens, but only valid for confirming an email.
+    """
+    Like password-reset tokens, but only valid for confirming an email.
 
     The hash covers the account's active flag, its email and whether that email
     is verified, so a link stops working once used or if the email changes.

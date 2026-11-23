@@ -116,6 +116,27 @@ class TestDeleteAccount(TestCase):
         self.assertRedirects(response, f"{reverse('login')}?next={self.url}", fetch_redirect_response=False)
         self.assertEqual(User.objects.count(), 2)
 
+    def test_account_page_offers_deletion_to_regular_users(self):
+        self.client.login(username='leaving', password='testpassword')
+        response = self.client.get(reverse('account'))
+
+        # the React island's URL, and the no-JS fallback form (with its CSRF token)
+        self.assertContains(response, f'data-delete-account-url="{self.url}"')
+        self.assertContains(response, f'<form method="POST" action="{self.url}"')
+        self.assertContains(response, 'name="csrfmiddlewaretoken"')
+
+    def test_account_page_hides_deletion_from_admins(self):
+        User.objects.create_superuser(username='boss', password='testpassword')
+        self.client.login(username='boss', password='testpassword')
+        response = self.client.get(reverse('account'))
+
+        self.assertContains(response, 'data-regular-user="0"')
+        self.assertNotContains(response, f'<form method="POST" action="{self.url}"')
+
+    def test_privacy_policy_mentions_self_service_deletion(self):
+        response = self.client.get(reverse('privacy'))
+        self.assertContains(response, '<em>Delete account</em> on your Account page', html=False)
+
     def test_admins_cannot_delete_their_account_here(self):
         for flags in ({'is_superuser': True, 'is_staff': True}, {'is_staff': True}):
             with self.subTest(**flags):

@@ -18,6 +18,7 @@
      data-my-posts-url="{% url 'my-posts' %}"
      data-create-post-url="{% url 'create-post' %}"
      data-logout-url="{% url 'logout' %}"
+     data-delete-account-url="{% url 'delete-account' %}"
      data-admin-url="{% url 'admin:index' %}">
     <div class="fallback">
         <h1>Welcome, {{ user.username }}</h1>
@@ -44,6 +45,14 @@
         {% endif %}
         {% if user.has_usable_password %}
         <a href="{% url 'change-password' %}">Change Password</a>
+        {% endif %}
+        {% if not user.is_superuser and not user.is_staff %}
+        <h2>Delete account</h2>
+        <p>This permanently deletes your account, your posts, and your comments and likes. It can't be undone.</p>
+        <form method="POST" action="{% url 'delete-account' %}" onsubmit="return confirm('Delete your account permanently? This cannot be undone.');">
+            {% csrf_token %}
+            <button type="submit">Delete my account</button>
+        </form>
         {% endif %}
     </div>
 </div>

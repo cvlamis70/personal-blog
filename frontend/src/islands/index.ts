@@ -120,6 +120,7 @@ export const islands: Record<string, Island> = {
       logout: str(el, "logoutUrl"),
       admin: str(el, "adminUrl"),
       verifyEmail: str(el, "verifyEmailUrl"),
+      deleteAccount: str(el, "deleteAccountUrl"),
       googleConnect: el.dataset.googleConnectUrl ?? null,
     },
   })),

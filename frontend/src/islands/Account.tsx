@@ -1,8 +1,9 @@
-import { BadgeCheck, ChevronRight, KeyRound, LogOut, MailWarning, NotebookPen, PenLine, Shield } from "lucide-react";
-import type { ReactNode } from "react";
+import { BadgeCheck, ChevronRight, KeyRound, LogOut, MailWarning, NotebookPen, PenLine, Shield, Trash2 } from "lucide-react";
+import { useRef, useState, type ReactNode } from "react";
 import { Avatar } from "../components/ui/Avatar";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
+import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { CsrfInput } from "../components/ui/CsrfInput";
 import { GoogleLogo } from "../components/ui/GoogleButton";
 import styles from "./Account.module.css";
@@ -24,6 +25,8 @@ export interface AccountProps {
     logout: string;
     admin: string;
     verifyEmail: string;
+    /** POST target: users.views.delete_account (regular users only). */
+    deleteAccount: string;
     /** Set when Google sign-in is configured and not yet connected. */
     googleConnect: string | null;
   };
@@ -59,6 +62,43 @@ function PostRow({ action, csrf, icon, label, description }: { action: string; c
         </span>
         <ChevronRight className={styles.chevron} aria-hidden="true" />
       </button>
+    </form>
+  );
+}
+
+/** "Delete account" row: asks first, then POSTs to users.views.delete_account. */
+function DeleteAccountRow({ action, csrf, username }: { action: string; csrf: string; username: string }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  return (
+    <form ref={formRef} method="POST" action={action}>
+      <CsrfInput token={csrf} />
+      <button type="button" className={`${styles.row} ${styles.dangerRow}`} onClick={() => setOpen(true)}>
+        <span className={styles.rowIcon} aria-hidden="true">
+          <Trash2 />
+        </span>
+        <span className={styles.rowText}>
+          <span className={styles.rowLabel}>Delete account</span>
+          <span className={styles.rowDescription}>Permanently remove your account and everything you've posted</span>
+        </span>
+        <ChevronRight className={styles.chevron} aria-hidden="true" />
+      </button>
+      <ConfirmDialog
+        open={open}
+        title="Delete your account?"
+        confirmLabel="Delete my account"
+        busy={busy}
+        onCancel={() => setOpen(false)}
+        onConfirm={() => {
+          setBusy(true);
+          formRef.current?.submit();
+        }}
+      >
+        The account <strong>{username}</strong>, all of its posts, and its comments and likes will be permanently
+        deleted. This can't be undone.
+      </ConfirmDialog>
     </form>
   );
 }
@@ -150,6 +190,13 @@ export function Account({
         )}
         <ActionRow href={urls.logout} icon={<LogOut />} label="Log out" description="End your session on this device" />
       </Card>
+
+      {/* admins get a 403 from delete_account, so they don't see it */}
+      {regularUser && urls.deleteAccount && (
+        <Card padding="md" className={styles.actions} aria-label="Delete account">
+          <DeleteAccountRow action={urls.deleteAccount} csrf={csrf} username={username} />
+        </Card>
+      )}
     </div>
   );
 }

@@ -148,6 +148,23 @@ button.row {
   cursor: pointer;
 }
 
+/* "Delete account" */
+.dangerRow,
+.dangerRow .rowDescription {
+  color: var(--danger);
+}
+
+.dangerRow .rowIcon {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dangerRow:hover {
+    background: var(--danger-soft);
+  }
+}
+
 .emailValue {
   display: flex;
   flex-wrap: wrap;

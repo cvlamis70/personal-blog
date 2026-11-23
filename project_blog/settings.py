@@ -197,7 +197,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Privacy policy page (/privacy)
 PRIVACY_CONTACT_EMAIL = os.getenv('PRIVACY_CONTACT_EMAIL')
-PRIVACY_POLICY_UPDATED = '21 November 2026'
+PRIVACY_POLICY_UPDATED = '23 November 2026'
 
 
 # EMAIL CONFIGURATION

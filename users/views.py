@@ -7,9 +7,10 @@ from django.core.exceptions import ValidationError
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.views.decorators.http import require_POST
-from users.decorators import unauthorised_users
+from users.decorators import unauthorised_users, users_only
 from users import verification
 from users.usernames import RESERVED_USERNAME_MESSAGE, is_reserved_username
+from blog.models import Post
 import logging
 import re
 
@@ -258,6 +259,22 @@ def verify_email(request):
             logger.exception('Could not send a confirmation email')
             messages.info(request, "We couldn't send the confirmation email. Please try again later.")
     return redirect('account')
+
+
+@login_required(login_url='login')
+@users_only
+@require_POST
+def delete_account(request):
+    # get the user object
+    user = request.user
+    with transaction.atomic():
+        # delete the user blog posts (because the Post model does not have a foreign key to the user model)
+        # likes and comments use foreign keys to the user model, so they will be deleted automatically when the user is deleted
+        Post.objects.filter(creator=user.username).delete()
+        user.delete()
+    auth.logout(request)
+    messages.info(request, 'Your account has been deleted.')
+    return redirect('index')
 
 
 # an error handler view function for error 404

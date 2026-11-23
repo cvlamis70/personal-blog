@@ -10,6 +10,7 @@ urlpatterns = [
     path('logout', views.logout, name='logout'),
     path('account', views.account, name='account'),
     path('change-password', views.change_password, name='change-password'),
+    path('account/delete', views.delete_account, name='delete-account'),
     # email confirmation (users/verification.py)
     path('confirm-email/sent', views.confirm_email_sent, name='confirm-email-sent'),
     path('confirm-email/resend', views.resend_confirmation, name='resend-confirmation'),
